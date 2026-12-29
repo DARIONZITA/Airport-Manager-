@@ -83,11 +83,11 @@ Este documento organiza o trabalho de implementação do **Backend de IA (`backe
 **Objectivo na defesa (Desafio 5):** Mostrar como o modelo foi treinado/configurado (`voos_historico.csv`, hiperparâmetros, `Accuracy`, `F1-Score`, `MAE`, matriz de confusão e imagem da árvore de decisão) e provar que o jogo adapta a dificuldade ao jogador.
 
 ### Dataset e Treino (`backend_ai/training/`)
-- [ ] **P3.1** — Criar `generate_dataset.py` para gerar `backend_ai/data/voos_historico.csv` (3 000 a 5 000 voos sintéticos realistas com `hora_dia`, `classe_aeronave`, `codigo_clima`, `vento_kmh`, `ocupacao_pistas`, `ocupacao_portoes`, `atraso_voo_anterior`, `risco_atraso` e `atraso_min`).
-- [ ] **P3.2** — Criar `train_models.py` com divisão **80/20 treino/teste**:
-  - [ ] Treinar `DecisionTreeClassifier` (`max_depth` controlado) para classificar risco (`Baixo` / `Médio` / `Alto`) e guardar `models/delay_clf.joblib`.
-  - [ ] Treinar `RandomForestRegressor` para prever `atraso_estimado_min` e guardar `models/delay_reg.joblib`.
-  - [ ] Exportar `data/ml_metrics.json` (`accuracy`, `f1_score`, `mae`, `confusion_matrix`, `feature_importances`, hiperparâmetros) e guardar PNG da árvore de decisão e gráficos em `docs_relatorio/`.
+- [x] **P3.1** — Criar `generate_dataset.py` para gerar `backend_ai/data/voos_historico.csv` (3 000 a 5 000 voos sintéticos realistas com `hora_dia`, `classe_aeronave`, `codigo_clima`, `vento_kmh`, `ocupacao_pistas`, `ocupacao_portoes`, `atraso_voo_anterior`, `risco_atraso` e `atraso_min`).
+- [x] **P3.2** — Criar `train_models.py` com divisão **80/20 treino/teste**:
+  - [x] Treinar `DecisionTreeClassifier` (`max_depth` controlado) para classificar risco (`Baixo` / `Médio` / `Alto`) e guardar `models/delay_clf.joblib`.
+  - [x] Treinar `RandomForestRegressor` para prever `atraso_estimado_min` e guardar `models/delay_reg.joblib`.
+  - [x] Exportar `data/ml_metrics.json` (`accuracy`, `f1_score`, `mae`, `confusion_matrix`, `feature_importances`, hiperparâmetros) e guardar PNG da árvore de decisão e gráficos em `docs_relatorio/`.
 
 ### Inferência e Adaptação (`backend_ai/engines/ml_engine.py`)
 - [ ] **P3.3** — Carregar `.joblib` no arranque e expor `POST /api/predict-delay` (ligado ao cartão do voo no Godot para mostrar risco real e minutos estimados).

@@ -1,0 +1,349 @@
+|--- codigo_clima_3 <= 0.50
+|   |--- atraso_voo_anterior <= 7.05
+|   |   |--- ocupacao_portoes <= 3.50
+|   |   |   |--- ocupacao_pistas <= 1.50
+|   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |   |--- vento_kmh <= 4.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 3.45
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- vento_kmh >  3.45
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- vento_kmh >  4.50
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 0.75
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  0.75
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 1.70
+|   |   |   |   |   |   |   |--- vento_kmh <= 14.35
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- vento_kmh >  14.35
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  1.70
+|   |   |   |   |   |   |   |--- hora_dia <= 1.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  1.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 0.15
+|   |   |   |   |   |   |   |--- hora_dia <= 12.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- hora_dia >  12.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  0.15
+|   |   |   |   |   |   |   |--- vento_kmh <= 25.20
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- vento_kmh >  25.20
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 3.15
+|   |   |   |   |   |   |   |--- hora_dia <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  2.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  3.15
+|   |   |   |   |   |   |   |--- classe_aeronave <= 0.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- classe_aeronave >  0.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |--- ocupacao_pistas >  1.50
+|   |   |   |   |--- vento_kmh <= 27.35
+|   |   |   |   |   |--- hora_dia <= 22.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 3.55
+|   |   |   |   |   |   |   |--- vento_kmh <= 19.85
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  19.85
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  3.55
+|   |   |   |   |   |   |   |--- hora_dia <= 7.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  7.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- hora_dia >  22.50
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- vento_kmh >  27.35
+|   |   |   |   |   |--- vento_kmh <= 31.60
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- vento_kmh >  31.60
+|   |   |   |   |   |   |--- class: Medio
+|   |   |--- ocupacao_portoes >  3.50
+|   |   |   |--- ocupacao_pistas <= 1.50
+|   |   |   |   |--- classe_aeronave <= 1.50
+|   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 0.35
+|   |   |   |   |   |   |   |--- vento_kmh <= 15.00
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  15.00
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  0.35
+|   |   |   |   |   |   |   |--- codigo_clima_0 <= 0.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- codigo_clima_0 >  0.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |--- ocupacao_portoes <= 4.50
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 2.15
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  2.15
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- ocupacao_portoes >  4.50
+|   |   |   |   |   |   |   |--- ocupacao_portoes <= 5.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- ocupacao_portoes >  5.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- classe_aeronave >  1.50
+|   |   |   |   |   |--- hora_dia <= 21.00
+|   |   |   |   |   |   |--- hora_dia <= 7.50
+|   |   |   |   |   |   |   |--- codigo_clima_2 <= 0.50
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |   |   |--- codigo_clima_2 >  0.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- hora_dia >  7.50
+|   |   |   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- hora_dia >  21.00
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |--- ocupacao_pistas >  1.50
+|   |   |   |   |--- ocupacao_portoes <= 5.50
+|   |   |   |   |   |--- classe_aeronave <= 0.50
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- classe_aeronave >  0.50
+|   |   |   |   |   |   |--- vento_kmh <= 16.35
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- vento_kmh >  16.35
+|   |   |   |   |   |   |   |--- vento_kmh <= 19.75
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  19.75
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- ocupacao_portoes >  5.50
+|   |   |   |   |   |--- classe_aeronave <= 0.50
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- classe_aeronave >  0.50
+|   |   |   |   |   |   |--- class: Medio
+|   |--- atraso_voo_anterior >  7.05
+|   |   |--- atraso_voo_anterior <= 13.65
+|   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |--- atraso_voo_anterior <= 9.30
+|   |   |   |   |   |   |--- vento_kmh <= 22.05
+|   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- vento_kmh >  22.05
+|   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- atraso_voo_anterior >  9.30
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 11.25
+|   |   |   |   |   |   |   |--- vento_kmh <= 23.10
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  23.10
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- atraso_voo_anterior >  11.25
+|   |   |   |   |   |   |   |--- ocupacao_portoes <= 1.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- ocupacao_portoes >  1.50
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |--- hora_dia <= 19.00
+|   |   |   |   |   |   |--- ocupacao_pistas <= 1.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 15.30
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  15.30
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- ocupacao_pistas >  1.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 15.85
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |   |--- vento_kmh >  15.85
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- hora_dia >  19.00
+|   |   |   |   |   |   |--- classe_aeronave <= 1.50
+|   |   |   |   |   |   |   |--- hora_dia <= 20.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  20.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- classe_aeronave >  1.50
+|   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |--- vento_kmh <= 9.20
+|   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- vento_kmh >  9.20
+|   |   |   |   |   |   |--- vento_kmh <= 19.55
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 11.55
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  11.55
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- vento_kmh >  19.55
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 9.70
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  9.70
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |--- ocupacao_portoes <= 3.50
+|   |   |   |   |   |   |--- classe_aeronave <= 0.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 23.65
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  23.65
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- classe_aeronave >  0.50
+|   |   |   |   |   |   |   |--- hora_dia <= 19.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  19.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- ocupacao_portoes >  3.50
+|   |   |   |   |   |   |--- vento_kmh <= 30.10
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 12.95
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  12.95
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- vento_kmh >  30.10
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |--- atraso_voo_anterior >  13.65
+|   |   |   |--- atraso_voo_anterior <= 51.85
+|   |   |   |   |--- atraso_voo_anterior <= 19.05
+|   |   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 16.35
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  16.35
+|   |   |   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 23.15
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  23.15
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |   |--- hora_dia <= 3.50
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- hora_dia >  3.50
+|   |   |   |   |   |   |   |--- classe_aeronave <= 1.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- classe_aeronave >  1.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- atraso_voo_anterior >  19.05
+|   |   |   |   |   |--- ocupacao_pistas <= 1.50
+|   |   |   |   |   |   |--- ocupacao_portoes <= 3.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 11.70
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  11.70
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- ocupacao_portoes >  3.50
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 33.90
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  33.90
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |--- ocupacao_pistas >  1.50
+|   |   |   |   |   |   |--- atraso_voo_anterior <= 25.55
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- atraso_voo_anterior >  25.55
+|   |   |   |   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |--- atraso_voo_anterior >  51.85
+|   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |--- class: Alto
+|--- codigo_clima_3 >  0.50
+|   |--- atraso_voo_anterior <= 19.95
+|   |   |--- ocupacao_pistas <= 1.50
+|   |   |   |--- ocupacao_portoes <= 3.50
+|   |   |   |   |--- vento_kmh <= 38.75
+|   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |--- class: Baixo
+|   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |--- classe_aeronave <= 0.50
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- classe_aeronave >  0.50
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- vento_kmh >  38.75
+|   |   |   |   |   |--- atraso_voo_anterior <= 13.80
+|   |   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 48.55
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  48.55
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 56.95
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  56.95
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- atraso_voo_anterior >  13.80
+|   |   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 18.05
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  18.05
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |   |--- atraso_voo_anterior <= 17.35
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |   |   |--- atraso_voo_anterior >  17.35
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |--- ocupacao_portoes >  3.50
+|   |   |   |   |--- classe_aeronave <= 1.50
+|   |   |   |   |   |--- atraso_voo_anterior <= 5.55
+|   |   |   |   |   |   |--- hora_dia <= 10.50
+|   |   |   |   |   |   |   |--- hora_dia <= 7.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- hora_dia >  7.50
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- hora_dia >  10.50
+|   |   |   |   |   |   |   |--- vento_kmh <= 41.10
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |   |--- vento_kmh >  41.10
+|   |   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- atraso_voo_anterior >  5.55
+|   |   |   |   |   |   |--- vento_kmh <= 53.05
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- vento_kmh >  53.05
+|   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |--- classe_aeronave >  1.50
+|   |   |   |   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |--- ocupacao_pistas >  0.50
+|   |   |   |   |   |   |--- hora_dia <= 10.00
+|   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |   |--- hora_dia >  10.00
+|   |   |   |   |   |   |   |--- class: Alto
+|   |   |--- ocupacao_pistas >  1.50
+|   |   |   |--- vento_kmh <= 44.40
+|   |   |   |   |--- class: Medio
+|   |   |   |--- vento_kmh >  44.40
+|   |   |   |   |--- ocupacao_portoes <= 2.50
+|   |   |   |   |   |--- vento_kmh <= 52.80
+|   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |--- vento_kmh >  52.80
+|   |   |   |   |   |   |--- hora_dia <= 9.50
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- hora_dia >  9.50
+|   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |--- ocupacao_portoes >  2.50
+|   |   |   |   |   |--- atraso_voo_anterior <= 1.10
+|   |   |   |   |   |   |--- vento_kmh <= 49.45
+|   |   |   |   |   |   |   |--- class: Medio
+|   |   |   |   |   |   |--- vento_kmh >  49.45
+|   |   |   |   |   |   |   |--- vento_kmh <= 59.90
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |   |   |--- vento_kmh >  59.90
+|   |   |   |   |   |   |   |   |--- class: Alto
+|   |   |   |   |   |--- atraso_voo_anterior >  1.10
+|   |   |   |   |   |   |--- class: Alto
+|   |--- atraso_voo_anterior >  19.95
+|   |   |--- ocupacao_pistas <= 0.50
+|   |   |   |--- ocupacao_portoes <= 3.50
+|   |   |   |   |--- atraso_voo_anterior <= 28.30
+|   |   |   |   |   |--- class: Medio
+|   |   |   |   |--- atraso_voo_anterior >  28.30
+|   |   |   |   |   |--- class: Medio
+|   |   |   |--- ocupacao_portoes >  3.50
+|   |   |   |   |--- class: Alto
+|   |   |--- ocupacao_pistas >  0.50
+|   |   |   |--- atraso_voo_anterior <= 20.65
+|   |   |   |   |--- class: Alto
+|   |   |   |--- atraso_voo_anterior >  20.65
+|   |   |   |   |--- class: Alto

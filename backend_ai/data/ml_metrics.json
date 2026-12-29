@@ -1,0 +1,108 @@
+{
+  "dados": {
+    "origem": "sintetico",
+    "total": 4000,
+    "treino": 3200,
+    "teste": 800,
+    "seed": 42
+  },
+  "versoes": {
+    "python": "3.15.3",
+    "scikit_learn": "1.10.0"
+  },
+  "features": [
+    "hora_dia",
+    "classe_aeronave",
+    "codigo_clima",
+    "vento_kmh",
+    "ocupacao_pistas",
+    "ocupacao_portoes",
+    "atraso_voo_anterior"
+  ],
+  "classificacao": {
+    "modelo": "DecisionTreeClassifier",
+    "hiperparametros": {
+      "class_weight": null,
+      "max_depth": 8,
+      "min_samples_leaf": 5
+    },
+    "accuracy": 0.775,
+    "accuracy_treino": 0.8347,
+    "f1_score": 0.7222,
+    "por_classe": {
+      "Baixo": {
+        "precision": 0.788,
+        "recall": 0.8258,
+        "f1-score": 0.8065
+      },
+      "Medio": {
+        "precision": 0.7809,
+        "recall": 0.7731,
+        "f1-score": 0.7769
+      },
+      "Alto": {
+        "precision": 0.6481,
+        "recall": 0.5303,
+        "f1-score": 0.5833
+      }
+    },
+    "classes": [
+      "Baixo",
+      "Medio",
+      "Alto"
+    ],
+    "confusion_matrix": [
+      [
+        275,
+        58,
+        0
+      ],
+      [
+        72,
+        310,
+        19
+      ],
+      [
+        2,
+        29,
+        35
+      ]
+    ],
+    "feature_importances": {
+      "codigo_clima": 0.1696,
+      "atraso_voo_anterior": 0.1303,
+      "ocupacao_portoes": 0.1184,
+      "ocupacao_pistas": 0.109,
+      "vento_kmh": 0.0741,
+      "classe_aeronave": 0.0161,
+      "hora_dia": 0.0048
+    },
+    "baseline": {
+      "accuracy": 0.5012,
+      "f1_score": 0.2226
+    }
+  },
+  "regressao": {
+    "modelo": "RandomForestRegressor",
+    "hiperparametros": {
+      "n_estimators": 100,
+      "max_depth": 10,
+      "min_samples_leaf": 3
+    },
+    "mae": 2.6513,
+    "mae_treino": 2.135,
+    "r2": 0.6993,
+    "feature_importances": {
+      "vento_kmh": 2.0724,
+      "atraso_voo_anterior": 1.6094,
+      "ocupacao_portoes": 1.2416,
+      "ocupacao_pistas": 0.9029,
+      "classe_aeronave": 0.2459,
+      "codigo_clima": 0.1474,
+      "hora_dia": 0.0063
+    },
+    "baseline": {
+      "mae": 5.7249
+    }
+  }
+}
