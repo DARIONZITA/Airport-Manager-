@@ -1,0 +1,32 @@
+{
+  "name": "Airport Manager Regional",
+  "coordinate_system": "Godot x/z plane",
+  "runways": [
+    {
+      "id": "RWY-09L",
+      "position": [-5, 0.04, 28],
+      "size": [176, 0.08, 16],
+      "length_m": 3000,
+      "accepted_classes": ["S", "M", "L"]
+    },
+    {
+      "id": "RWY-27R",
+      "position": [-5, 0.04, 52],
+      "size": [148, 0.08, 12],
+      "length_m": 1800,
+      "accepted_classes": ["S", "M"],
+      "crosswind_exposed": true
+    }
+  ],
+  "gates": [
+    {"id": "G1", "position": [-30, 0.05, -6.5], "accepted_classes": ["S", "M", "L"]},
+    {"id": "G2", "position": [-18, 0.05, -6.5], "accepted_classes": ["S", "M", "L"]},
+    {"id": "G3", "position": [-6, 0.05, -6.5], "accepted_classes": ["S", "M"]},
+    {"id": "G4", "position": [6, 0.05, -6.5], "accepted_classes": ["S", "M"]},
+    {"id": "G5", "position": [18, 0.05, -6.5], "accepted_classes": ["S"]},
+    {"id": "G6", "position": [30, 0.05, -6.5], "accepted_classes": ["S"], "contingency": true}
+  ],
+  "taxiway_z": 11.0,
+  "terminal": {"position": [0, 0.04, -26], "scale": [4.4, 3.2, 2.8]},
+  "tower": {"position": [46, 0.04, -25], "scale": [1.5, 1.5, 1.5]}
+}
