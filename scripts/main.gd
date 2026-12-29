@@ -78,6 +78,16 @@ var card_fuel_bar: ProgressBar
 var toast_panel: PanelContainer
 var toast_label: Label
 var menu_panel: PanelContainer
+var left_panel_ref: PanelContainer
+var bottom_bar_ref: PanelContainer
+var tutorial_panel: PanelContainer
+var tutorial_title: Label
+var tutorial_body: Label
+var tutorial_next_btn: Button
+var tutorial_active: bool = false
+var tutorial_step: int = 0
+var tutorial_completed: bool = false
+const SETTINGS_PATH: String = "user://settings.cfg"
 var search_algo: String = "A*"
 var search_weight: float = 1.0
 var csp_enforce_separation: bool = true
@@ -106,10 +116,23 @@ const RUNWAY_Z: Dictionary = {"09L": 28.0, "27R": 52.0}
 
 func _ready() -> void:
 	_load_fonts()
+	_load_settings()
 	_setup_audio()
 	_create_world()
 	_create_ui()
 	_start_level(1)
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		tutorial_completed = bool(cfg.get_value("tutorial", "completed", false))
+
+func _save_tutorial_completed() -> void:
+	tutorial_completed = true
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("tutorial", "completed", true)
+	cfg.save(SETTINGS_PATH)
 
 func _load_fonts() -> void:
 	if ResourceLoader.exists("res://assets/fonts/Barlow/Barlow-Regular.ttf"):
@@ -228,6 +251,8 @@ func _handle_3d_click(screen_pos: Vector2) -> void:
 			gate_option.selected = g_idx
 			_play_sfx(sfx_click)
 			status_label.text = "Portão G%d seleccionado no mapa." % (g_idx + 1)
+			if tutorial_active and tutorial_step == 2:
+				_set_tutorial_step(3)
 
 func _update_camera_pan(delta: float) -> void:
 	var input_dir := Vector2.ZERO
@@ -900,6 +925,7 @@ func _create_ui() -> void:
 
 	# --- Left Flight Dispatch Panel ---
 	var left_panel := PanelContainer.new()
+	left_panel_ref = left_panel
 	left_panel.offset_left = 14
 	left_panel.offset_top = 80
 	left_panel.offset_right = 342
@@ -951,6 +977,10 @@ func _create_ui() -> void:
 	runway_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	runway_option.add_item("RWY-09L (S/M/L)")
 	runway_option.add_item("RWY-27R (S/M)")
+	runway_option.item_selected.connect(func(_idx: int):
+		if tutorial_active and tutorial_step == 2:
+			_set_tutorial_step(3)
+	)
 	rwy_row.add_child(runway_option)
 
 	var gate_row := HBoxContainer.new()
@@ -962,6 +992,10 @@ func _create_ui() -> void:
 	gate_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for gt in ["G1 (S/M/L)", "G2 (S/M/L)", "G3 (S/M)", "G4 (S/M)", "G5 (S)", "G6 (S)"]:
 		gate_option.add_item(gt)
+	gate_option.item_selected.connect(func(_idx: int):
+		if tutorial_active and tutorial_step == 2:
+			_set_tutorial_step(3)
+	)
 	gate_row.add_child(gate_option)
 
 	var btn_row := HBoxContainer.new()
@@ -1008,12 +1042,13 @@ func _create_ui() -> void:
 
 	# --- Bottom Control Bar ---
 	var bottom_bar := PanelContainer.new()
+	bottom_bar_ref = bottom_bar
 	bottom_bar.anchor_left = 0.5
 	bottom_bar.anchor_right = 0.5
 	bottom_bar.anchor_top = 1.0
 	bottom_bar.anchor_bottom = 1.0
-	bottom_bar.offset_left = -435
-	bottom_bar.offset_right = 435
+	bottom_bar.offset_left = -485
+	bottom_bar.offset_right = 485
 	bottom_bar.offset_top = -72
 	bottom_bar.offset_bottom = -14
 	_style_panel(bottom_bar, Color(0.04, 0.09, 0.14, 0.92))
@@ -1055,6 +1090,10 @@ func _create_ui() -> void:
 	var f1_btn := _make_button("F1 IA", Color(0.28, 0.22, 0.48))
 	f1_btn.pressed.connect(_toggle_defense_panel)
 	b_row.add_child(f1_btn)
+
+	var tut_btn := _make_button("? Tutorial", Color(0.42, 0.32, 0.14))
+	tut_btn.pressed.connect(_start_tutorial)
+	b_row.add_child(tut_btn)
 
 	# --- F1 Defense Panel (5 AI Domains) ---
 	defense_panel = PanelContainer.new()
@@ -1250,6 +1289,43 @@ func _create_ui() -> void:
 	m_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	m_col.add_child(m_hint)
 
+	# --- Interactive Guided Tutorial Overlay ---
+	tutorial_panel = PanelContainer.new()
+	tutorial_panel.anchor_left = 0.5
+	tutorial_panel.anchor_right = 0.5
+	tutorial_panel.offset_left = -260
+	tutorial_panel.offset_right = 260
+	tutorial_panel.offset_top = 118
+	tutorial_panel.offset_bottom = 290
+	tutorial_panel.visible = false
+	_style_panel(tutorial_panel, Color(0.06, 0.11, 0.18, 0.96), Color(0.95, 0.76, 0.25, 0.90))
+	root.add_child(tutorial_panel)
+
+	var t_col := VBoxContainer.new()
+	t_col.add_theme_constant_override("separation", 8)
+	tutorial_panel.add_child(t_col)
+
+	tutorial_title = _make_label("TUTORIAL (1/5)", 16, true, Color(1.0, 0.84, 0.35))
+	t_col.add_child(tutorial_title)
+
+	tutorial_body = _make_label("", 13, false, Color(0.90, 0.94, 0.98))
+	tutorial_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tutorial_body.custom_minimum_size = Vector2(480, 68)
+	t_col.add_child(tutorial_body)
+
+	var t_row := HBoxContainer.new()
+	t_row.alignment = BoxContainer.ALIGNMENT_END
+	t_row.add_theme_constant_override("separation", 10)
+	t_col.add_child(t_row)
+
+	var tut_skip := _make_button("Saltar Tutorial", Color(0.24, 0.26, 0.32))
+	tut_skip.pressed.connect(func(): _finish_tutorial(true))
+	t_row.add_child(tut_skip)
+
+	tutorial_next_btn = _make_button("Próximo →", Color(0.18, 0.54, 0.42))
+	tutorial_next_btn.pressed.connect(_on_tutorial_next_pressed)
+	t_row.add_child(tutorial_next_btn)
+
 func _make_label(text: String, size: int = 14, bold: bool = false, color: Color = Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -1281,14 +1357,14 @@ func _make_button(text: String, bg: Color) -> Button:
 	b.add_theme_stylebox_override("hover", hover)
 	return b
 
-func _style_panel(panel: PanelContainer, color: Color) -> void:
+func _style_panel(panel: PanelContainer, color: Color, border_color: Color = Color(0.28, 0.58, 0.80, 0.55)) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.border_width_left = 2
 	style.border_width_top = 2
 	style.border_width_right = 2
 	style.border_width_bottom = 2
-	style.border_color = Color(0.28, 0.58, 0.80, 0.55)
+	style.border_color = border_color
 	style.corner_radius_top_left = 8
 	style.corner_radius_top_right = 8
 	style.corner_radius_bottom_left = 8
@@ -1308,6 +1384,61 @@ func _begin_game(is_demo: bool) -> void:
 		menu_panel.visible = false
 	mode_button.text = "Modo: Demo IA" if demo_mode else "Modo: Jogador"
 	_show_toast("Modo Demonstração IA activo!" if demo_mode else "Nível %d iniciado — Boa operação!" % current_level, Color(0.10, 0.36, 0.52, 0.94))
+	if not demo_mode and not tutorial_completed:
+		_start_tutorial()
+
+func _start_tutorial() -> void:
+	tutorial_active = true
+	_set_tutorial_step(1)
+
+func _set_tutorial_step(step: int) -> void:
+	tutorial_step = step
+	if not tutorial_panel:
+		return
+	tutorial_panel.visible = true
+	_style_panel(left_panel_ref, Color(0.05, 0.10, 0.16, 0.90), Color(0.95, 0.76, 0.25, 0.95) if step <= 3 else Color(0.28, 0.58, 0.80, 0.55))
+	_style_panel(bottom_bar_ref, Color(0.04, 0.09, 0.14, 0.92), Color(0.95, 0.76, 0.25, 0.95) if step == 5 else Color(0.28, 0.58, 0.80, 0.55))
+
+	match step:
+		1:
+			tutorial_title.text = "PASSO 1/5 — Seleccionar um Voo no Radar"
+			tutorial_body.text = "Os aviões a circular no céu aguardam autorização. Clique num voo na lista à esquerda (ou clique directamente num avião no 3D) para começar."
+			tutorial_next_btn.text = "Próximo →"
+		2:
+			tutorial_title.text = "PASSO 2/5 — Escolher Pista e Portão Compatível"
+			tutorial_body.text = "Veja o Cartão do Voo à esquerda: ele indica as pistas/portões aceites. No 3D, portões VERDES estão livres e VERMELHOS são incompatíveis. Escolha Pista e Portão."
+			tutorial_next_btn.text = "Próximo →"
+		3:
+			tutorial_title.text = "PASSO 3/5 — Autorizar Aterragem"
+			tutorial_body.text = "Clique em «Atribuir Voo» à esquerda (ou carregue em Enter). O avião vai aterrar na pista, seguir a linha luminosa até ao portão, reabastecer e descolar!"
+			tutorial_next_btn.text = "Próximo →"
+		4:
+			tutorial_title.text = "PASSO 4/5 — Combustível, Emergências e Clima"
+			tutorial_body.text = "Enquanto esperam no radar, os aviões gastam combustível (se chegar a 0m são desviados!). Dê prioridade a voos de Emergência (!) e lembre-se: em Tempestade a RWY-27R fecha."
+			tutorial_next_btn.text = "Próximo →"
+		5:
+			tutorial_title.text = "PASSO 5/5 — Câmara, Velocidade e IA"
+			tutorial_body.text = "Botão Direito orbita a câmara, Scroll faz zoom e WASD move o mapa. Use «Vel: 1x/2x/4x» para acelerar, «Auto IA» para ajuda ou «F1 IA» para os algoritmos."
+			tutorial_next_btn.text = "Concluir ✓"
+
+func _on_tutorial_next_pressed() -> void:
+	_play_sfx(sfx_click)
+	if tutorial_step < 5:
+		_set_tutorial_step(tutorial_step + 1)
+	else:
+		_finish_tutorial(false)
+
+func _finish_tutorial(skipped: bool) -> void:
+	tutorial_active = false
+	tutorial_step = 0
+	if tutorial_panel:
+		tutorial_panel.visible = false
+	if left_panel_ref:
+		_style_panel(left_panel_ref, Color(0.05, 0.10, 0.16, 0.90))
+	if bottom_bar_ref:
+		_style_panel(bottom_bar_ref, Color(0.04, 0.09, 0.14, 0.92))
+	_save_tutorial_completed()
+	_show_toast("Tutorial concluído! Bom controlo de tráfego!" if not skipped else "Tutorial fechado. Pode reabrir em «? Tutorial».", Color(0.12, 0.40, 0.36, 0.94))
 
 func _toggle_pause() -> void:
 	_play_sfx(sfx_click)
@@ -1715,6 +1846,8 @@ func _on_flight_selected(index: int) -> void:
 	var flight: Dictionary = flights[index]
 	status_label.text = "%s (%s) | Combustível: %d min | %s" % [flight["id"], flight["class"], int(ceilf(float(flight["fuel"]))), flight["priority"]]
 	_update_selected_card()
+	if tutorial_active and tutorial_step == 1:
+		_set_tutorial_step(2)
 
 func _assign_selected_flight() -> void:
 	if selected_index < 0 or selected_index >= flights.size():
@@ -1824,6 +1957,8 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 
 	_draw_taxi_route(rwy_z, gx)
 	_refresh_flight_list()
+	if tutorial_active and tutorial_step == 3:
+		_set_tutorial_step(4)
 
 func _register_conflict(msg: String, penalty: int) -> void:
 	_play_sfx(sfx_error)
