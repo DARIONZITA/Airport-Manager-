@@ -9,9 +9,9 @@ Cada funcionalidade tem aqui um documento com o que faz, como correr e o que afe
 | Requisitos e instalação | Feito | [requisitos.md](requisitos.md) |
 | P3.1 Dataset de voos | Feito | [P3.1-dataset.md](P3.1-dataset.md) |
 | P3.2 Treino dos modelos | Feito | [P3.2-treino-modelos.md](P3.2-treino-modelos.md) |
-| P3.3 `/api/predict-delay` | Por fazer | |
-| P3.4 `/api/adapt-difficulty` | Por fazer | |
-| P3.5 `/api/ml-metrics` no F1 | Por fazer | |
+| P3.3 `/api/predict-delay` | Python feito, falta ligar ao jogo | [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md) |
+| P3.4 `/api/adapt-difficulty` | Python feito, falta ligar ao jogo | [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md) |
+| P3.5 `/api/ml-metrics` no F1 | Python feito, falta ligar ao jogo | [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md) |
 | P3.6 `evaluate_agents.py` | Por fazer | |
 | P3.7 Gráficos e registos de partidas | Por fazer | |
 
@@ -24,6 +24,7 @@ Cada funcionalidade tem aqui um documento com o que faz, como correr e o que afe
 
 ## O que os outros podem usar já
 
+- `backend_ai/engines/ml_engine.py`: previsão de atrasos, adaptação e métricas, prontas para o servidor.
 - `backend_ai/models/*.joblib`: os dois modelos treinados.
 - `backend_ai/data/ml_metrics.json`: as métricas para o separador "Modelo ML" do F1.
 - `docs_relatorio/`: gráficos para o relatório.

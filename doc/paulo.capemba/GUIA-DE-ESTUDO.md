@@ -563,7 +563,7 @@ Mais detalhe em [P3.1-dataset.md](P3.1-dataset.md) e [P3.2-treino-modelos.md](P3
 | **P3.6** | Correr 30 simulações automáticas e comparar agentes e algoritmos | Pessoas 1 e 2 |
 | **P3.7** | Tabelas e gráficos finais, e registos das partidas | P3.6 |
 
-**Por onde avançar:** a lógica do P3.3, P3.4 e P3.5 (`ml_engine.py`) pode ser escrita e testada já em Python, sem esperar por ninguém. Depois é só ligá-la ao servidor.
+**Ponto de situação:** a parte em Python do P3.3, P3.4 e P3.5 já está feita e testada (`ml_engine.py`). Falta ligá-la ao servidor e ao jogo. Ver [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md).
 
 **Exemplo de adaptação (P3.4):**
 
