@@ -11,7 +11,7 @@
 | scikit-learn | 1.10.0 | Modelos de ML | Instalado no `.venv` | ver abaixo |
 | joblib | 1.6.0 | Guardar os modelos | Instalado no `.venv` | ver abaixo |
 | matplotlib | 3.11.2 | Gráficos | Instalado no `.venv` | ver abaixo |
-| Godot | 4.8 | Ver a IA dentro do jogo (P3.3 a P3.5) | **Por instalar** | `winget install GodotEngine.GodotEngine` |
+| Godot | 4.8 | Ver a IA dentro do jogo (P3.3 a P3.5) | Instalado com o winget | `winget install GodotEngine.GodotEngine` |
 | FastAPI e uvicorn | a definir | Endpoints (P3.3 a P3.5) | **Por instalar** | a definir com a Pessoa 1 |
 
 ## Instalar as bibliotecas
@@ -30,6 +30,18 @@ O download pode demorar vários minutos. As bibliotecas ficam só em `backend_ai
 - **P3.1 e P3.2:** não. É só Python.
 - **P3.3 a P3.5:** os endpoints fazem-se e testam-se sem Godot, mas é preciso para os ligar ao jogo e ver o resultado.
 - **P3.6 e P3.7:** não. Correm sem abrir o jogo.
+
+## Abrir o jogo
+
+O winget pode não criar o comando `godot`. Nesse caso, em PowerShell e na raiz do projecto:
+
+```powershell
+$godot = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GodotEngine*\Godot*_win64.exe").FullName
+& $godot --path .       # jogar
+& $godot --path . -e    # abrir no editor
+```
+
+Na primeira vez, abrir no editor, para os modelos 3D serem importados.
 
 ## Atenção às versões
 
