@@ -24,6 +24,10 @@ var delayed_count: int = 0
 var diverted_count: int = 0
 var conflicts_count: int = 0
 var fuel_ui_timer: float = 0.0
+var level_elapsed_min: float = 0.0
+var last_flight_delay_min: float = 0.0
+var total_delay_min: float = 0.0
+var adapted_params: Dictionary = {}
 
 var runway_times: Dictionary = {"09L": 0.0, "27R": 0.0}
 var gate_times: Dictionary = {"G1": 0.0, "G2": 0.0, "G3": 0.0, "G4": 0.0, "G5": 0.0, "G6": 0.0}
@@ -105,6 +109,8 @@ var f1_search_stats: Label
 var f1_agent_state: Label
 var f1_proof_label: Label
 var f1_ml_label: Label
+var route_hud_label: Label
+var _last_assigned_flight_id: String = ""
 var tower_info_labels: Array[Label] = []
 var defense_panel: PanelContainer
 var result_panel: PanelContainer
@@ -113,6 +119,14 @@ var result_body: Label
 var result_btn: Button
 var font_regular: Font
 var font_bold: Font
+
+# --- Backend HTTP (P1.6 / P1.7) ---
+var backend_client: Node
+var _last_route_result: Dictionary = {}
+var _route_preview_active: bool = false
+
+const BackendClientScript := preload("res://scripts/backend_client.gd")
+const RouteRequestBuilderScript := preload("res://scripts/route_request_builder.gd")
 
 const GATE_X: Array[float] = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0]
 const GATE_Z: float = -6.5
@@ -126,6 +140,7 @@ func _ready() -> void:
 	_setup_audio()
 	_create_world()
 	_create_ui()
+	_setup_backend_client()
 	_start_level(1)
 
 func _load_settings() -> void:
@@ -139,6 +154,16 @@ func _save_tutorial_completed() -> void:
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("tutorial", "completed", true)
 	cfg.save(SETTINGS_PATH)
+
+func _setup_backend_client() -> void:
+	backend_client = BackendClientScript.new()
+	backend_client.name = "BackendClient"
+	add_child(backend_client)
+	backend_client.route_ready.connect(_on_backend_route_ready)
+	backend_client.route_failed.connect(_on_backend_route_failed)
+	backend_client.ml_ready.connect(_on_backend_ml_ready)
+	backend_client.ml_failed.connect(_on_backend_ml_failed)
+	backend_client.request_ml_get("/api/ml-metrics")
 
 func _load_fonts() -> void:
 	if ResourceLoader.exists("res://assets/fonts/Barlow/Barlow-Regular.ttf"):
@@ -178,6 +203,7 @@ func _process(delta: float) -> void:
 
 	var dt := delta * sim_speed
 	simulated_minutes += dt * 0.5
+	level_elapsed_min += dt * 0.5
 	var total_mins := int(simulated_minutes) % 1440
 	var hrs := total_mins / 60
 	var mins := total_mins % 60
@@ -1055,7 +1081,7 @@ func _create_ui() -> void:
 	right_panel.offset_left = -265
 	right_panel.offset_right = -14
 	right_panel.offset_top = 80
-	right_panel.offset_bottom = 260
+	right_panel.offset_bottom = 295
 	_style_panel(right_panel, Color(0.05, 0.10, 0.16, 0.90))
 	root.add_child(right_panel)
 
@@ -1070,6 +1096,10 @@ func _create_ui() -> void:
 		var l := _make_label("• " + txt, 13)
 		r_col.add_child(l)
 		tower_info_labels.append(l)
+
+	route_hud_label = _make_label("• Rota: A* (w=1.0) | Pronto", 12, true, Color(0.20, 0.95, 0.78))
+	route_hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r_col.add_child(route_hud_label)
 
 	# --- Bottom Control Bar ---
 	var bottom_bar := PanelContainer.new()
@@ -1515,19 +1545,163 @@ func _on_f1_search_changed(idx: int) -> void:
 	_play_sfx(sfx_click)
 	var algs := ["A*", "Dijkstra", "Greedy", "BFS", "DFS"]
 	search_algo = algs[idx % algs.size()]
-	_update_f1_search_preview()
+	_request_taxi_route_preview()
 
 func _on_f1_weight_changed(val: float) -> void:
 	search_weight = val
 	if f1_weight_label:
 		f1_weight_label.text = "Peso Heurístico w = %.1f" % val
-	_update_f1_search_preview()
+	_request_taxi_route_preview()
 
 func _update_f1_search_preview() -> void:
+	# Compat: usado em pontos antigos; agora dispara pedido real ao backend.
+	_request_taxi_route_preview()
+
+func _request_taxi_route_preview() -> void:
 	if not f1_search_stats:
 		return
-	var nodes_exp := 6 if search_algo == "Greedy" else (14 if search_algo == "Dijkstra" else (18 if search_algo == "BFS" else maxi(4, int(roundf(12.0 - search_weight * 2.0)))))
-	f1_search_stats.text = "%s (w=%.1f) | Nós expandidos: ~%d | Pronto para /api/taxi-route" % [search_algo, search_weight, nodes_exp]
+	var ctx := _current_route_context()
+	if ctx.is_empty():
+		f1_search_stats.text = "%s (w=%.1f) | Aguardando voo para calcular rota..." % [search_algo, search_weight]
+		return
+	_last_assigned_flight_id = ""
+	_route_preview_active = true
+	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
+		ctx.get("flight", {}),
+		str(ctx.get("runway", "09L")),
+		str(ctx.get("gate", "G1")),
+		search_algo,
+		search_weight,
+		weather_mode,
+		blocked_twy_segment,
+		flights
+	)
+	f1_search_stats.text = "FONTE: A CONSULTAR MOTOR PYTHON... | %s (w=%.1f)" % [search_algo, search_weight]
+	if backend_client == null or not backend_client.request_taxi_route(payload):
+		# Se o pedido não arrancou (cliente ocupado/off), tentamos fallback local depois da resposta atual.
+		if backend_client == null:
+			_apply_local_route_fallback(payload, "Backend não inicializado")
+
+func _current_route_context() -> Dictionary:
+	# Usa o voo selecionado em radar; senão o próximo candidato.
+	var flight: Dictionary = {}
+	if selected_index >= 0 and selected_index < flights.size():
+		var f: Dictionary = flights[selected_index]
+		if f.get("state", "") == "radar":
+			flight = f
+	if flight.is_empty():
+		for f in flights:
+			if f is Dictionary and f.get("state", "") == "radar":
+				flight = f
+				break
+	if flight.is_empty():
+		return {}
+	var runway := "09L"
+	if int(runway_option.selected) == 1:
+		runway = "27R"
+	var gate := "G%d" % (gate_option.selected + 1)
+	# Mantém escolha compatível com a classe quando possível (só para preview).
+	if flight.get("class", "S") == "L" and runway != "09L":
+		runway = "09L"
+	return {"flight": flight, "runway": runway, "gate": gate}
+
+func _on_backend_route_ready(result: Dictionary) -> void:
+	_last_route_result = result
+	if not _route_preview_active:
+		return
+	_apply_route_result_to_ui(result, false, "")
+
+func _on_backend_route_failed(reason: String, payload: Dictionary) -> void:
+	if not _route_preview_active:
+		return
+	_apply_local_route_fallback(payload, reason)
+
+func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: String = "") -> void:
+	if not f1_search_stats:
+		return
+	var algo := str(result.get("algorithm", search_algo))
+	var w := float(result.get("weight", search_weight))
+	var nodes := int(result.get("nodes_expanded", 0))
+	var tms := float(result.get("time_ms", 0.0))
+	var dist := float(result.get("distance", 0.0))
+	var cost := float(result.get("cost", 0.0))
+	var found := bool(result.get("found", false))
+	var source := "FALLBACK LOCAL" if from_fallback else "MOTOR PYTHON"
+	var reason_txt := (" (%s)" % reason) if from_fallback and reason != "" else ""
+	if from_fallback:
+		if found:
+			f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f) | Dist: %.1f | rota local" % [source, reason_txt, algo, w, dist]
+		else:
+			f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f) | Sem rota" % [source, reason_txt, algo, w]
+	else:
+		if found:
+			f1_search_stats.text = "FONTE: %s | %s (w=%.1f) | Nós: %d | Dist: %.1f | Custo: %.1f | %.2f ms" % [source, algo, w, nodes, dist, cost, tms]
+		else:
+			f1_search_stats.text = "FONTE: %s | %s (w=%.1f) | Sem rota (nós: %d, %.2f ms)" % [source, algo, w, nodes, tms]
+	var coords_raw: Variant = result.get("coordinates", [])
+	var pts: Array = RouteRequestBuilderScript.parse_coordinates(coords_raw)
+	if not pts.is_empty():
+		_draw_taxi_route(pts)
+		if _last_assigned_flight_id != "":
+			for f in flights:
+				if f["id"] == _last_assigned_flight_id:
+					var y_off: float = float(f.get("y_off", 1.0))
+					var air_pts: Array = []
+					for p in pts:
+						air_pts.append(Vector3(p.x, y_off, p.z))
+					f["backend_taxi_pts"] = air_pts
+					if f["state"] == "taxi_in":
+						f["waypoints"] = air_pts
+						f["wp_idx"] = 0
+					break
+	if route_hud_label:
+		var algo_color := _get_algo_color(algo)
+		route_hud_label.add_theme_color_override("font_color", algo_color)
+		if from_fallback:
+			route_hud_label.text = "• Rota: %s (w=%.1f) | [Local]" % [algo, w]
+		else:
+			route_hud_label.text = "• Rota: %s (w=%.1f) | %d nós | %.1fms [Python]" % [algo, w, nodes, tms]
+	_route_preview_active = false
+
+
+func _request_taxi_route_for_assignment(flight: Dictionary, runway: String, gate: String) -> void:
+	# P1.7: pedido real ao backend no momento da autorização (fallback local já desenhado).
+	_last_assigned_flight_id = str(flight.get("id", ""))
+	_route_preview_active = true
+	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
+		flight, runway, gate, search_algo, search_weight, weather_mode, blocked_twy_segment, flights
+	)
+	if backend_client == null or not backend_client.request_taxi_route(payload):
+		if backend_client == null:
+			_apply_local_route_fallback(payload, "Backend não inicializado")
+
+func _apply_local_route_fallback(payload: Dictionary, reason: String) -> void:
+	var ctx := _current_route_context()
+	if ctx.is_empty():
+		f1_search_stats.text = "FONTE: FALLBACK LOCAL (%s) | %s (w=%.1f) | Backend indisponível" % [reason, search_algo, search_weight]
+		_route_preview_active = false
+		return
+	var runway := str(ctx.get("runway", "09L"))
+	var gate := str(ctx.get("gate", "G1"))
+	var gate_idx := int(gate.substr(1, 1)) - 1
+	var gx: float = GATE_X[gate_idx]
+	var rwy_z: float = RUNWAY_Z[runway]
+	var pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
+	_draw_taxi_route(pts)
+	var dist := 0.0
+	for i in range(pts.size() - 1):
+		dist += pts[i].distance_to(pts[i + 1])
+	var fallback_result := {
+		"algorithm": search_algo,
+		"weight": search_weight,
+		"nodes_expanded": pts.size(),
+		"time_ms": 0.0,
+		"distance": dist,
+		"cost": dist,
+		"found": true,
+		"coordinates": [],
+	}
+	_apply_route_result_to_ui(fallback_result, true, reason)
 
 func _on_why_decision_pressed() -> void:
 	_play_sfx(sfx_click)
@@ -1654,6 +1828,9 @@ func _start_level(lvl: int) -> void:
 	delayed_count = 0
 	diverted_count = 0
 	conflicts_count = 0
+	level_elapsed_min = 0.0
+	last_flight_delay_min = 0.0
+	total_delay_min = 0.0
 	for r in runway_times:
 		runway_times[r] = 0.0
 	for g in gate_times:
@@ -1717,19 +1894,29 @@ func _seed_flights_for_level(lvl: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 100 + lvl * 37
 	var count := 7 if lvl == 1 else (11 if lvl == 2 else (14 if lvl == 3 else 16))
+	var fuel_min := 16.0 if lvl == 1 else 10.0
+	var fuel_max := 26.0 if lvl == 1 else 17.5
+	if lvl == 4 and not adapted_params.is_empty():
+		count = int(adapted_params.get("voos_turno", count))
+		var avg_fuel := float(adapted_params.get("combustivel_inicial", 14.0))
+		fuel_min = maxf(8.0, avg_fuel - 3.5)
+		fuel_max = avg_fuel + 3.5
+		if rng.randf() < float(adapted_params.get("probabilidade_tempestade", 0.25)):
+			weather_mode = 3
+			_apply_weather_visuals()
 	var classes := ["S", "M"] if lvl == 1 else ["S", "S", "M", "L", "L", "M"]
 	var prefixes := ["TP", "AZ", "LX", "IB", "AF", "LH"]
 
 	for i in range(count):
 		var cls: String = classes[i % classes.size()]
 		var prio := "Regular"
-		var fuel := rng.randf_range(16.0, 26.0) if lvl == 1 else rng.randf_range(10.0, 17.5)
+		var fuel := rng.randf_range(fuel_min, fuel_max)
 		if (lvl >= 2 and i % 5 == 2):
 			prio = "Emergência"
 			fuel = rng.randf_range(8.5, 12.5)
 		elif i % 3 == 1:
 			prio = "VIP"
-			fuel = rng.randf_range(11.0, 16.0)
+			fuel = rng.randf_range(maxf(9.5, fuel_min), fuel_max)
 
 		flights.append({
 			"id": "%s%d" % [prefixes[i % prefixes.size()], 100 + lvl * 50 + i * 7],
@@ -1907,7 +2094,10 @@ func _update_selected_card() -> void:
 	var f: Dictionary = flights[selected_index]
 	var fuel_val := maxf(0.0, float(f["fuel"]))
 	var risk_str := "Risco Alto" if float(f["risk"]) >= 0.65 else ("Risco Médio" if float(f["risk"]) >= 0.30 else "Risco Baixo")
-	card_title.text = "%s [%s] • %s • %s" % [f["id"], f["class"], f["priority"], risk_str]
+	if f.has("atraso_ml"):
+		card_title.text = "%s [%s] • %s • %s (~%.1fm)" % [f["id"], f["class"], f["priority"], risk_str, float(f["atraso_ml"])]
+	else:
+		card_title.text = "%s [%s] • %s • %s" % [f["id"], f["class"], f["priority"], risk_str]
 	card_fuel_bar.value = fuel_val
 	if f["class"] == "L":
 		card_compat.text = "Compatível: RWY-09L  |  Portões G1–G2  |  Fuel: %dm" % int(ceilf(fuel_val))
@@ -1922,6 +2112,8 @@ func _on_flight_selected(index: int) -> void:
 	var flight: Dictionary = flights[index]
 	status_label.text = "%s (%s) | Combustível: %d min | %s" % [flight["id"], flight["class"], int(ceilf(float(flight["fuel"]))), flight["priority"]]
 	_update_selected_card()
+	_request_predict_delay(flight)
+	_request_taxi_route_preview()
 	if tutorial_active and tutorial_step == 1:
 		_set_tutorial_step(2)
 
@@ -2000,10 +2192,18 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 		_register_conflict("Inválido: classe M exige G1 a G4.", 10)
 		return
 
-	last_proof_text = "Voo %s [%s | %s | Fuel=%dm]:\n1. Regras: %s\n2. CSP: Alocado a %s / %s (sem conflito)\n3. Pesquisa (%s, w=%.1f): Rota TWY_A -> %s" % [
+	var ml_line := ""
+	if flight.has("atraso_ml"):
+		var facs: Array = flight.get("ml_factores", [])
+		ml_line = "\n4. ML: Risco %s (~%.1f min) | %s" % [
+			str(flight.get("risco_ml", "N/A")),
+			float(flight.get("atraso_ml", 0.0)),
+			", ".join(facs.slice(0, 3)) if facs.size() > 0 else "sem factores"
+		]
+	last_proof_text = "Voo %s [%s | %s | Fuel=%dm]:\n1. Regras: %s\n2. CSP: Alocado a %s / %s (sem conflito)\n3. Pesquisa (%s, w=%.1f): Rota -> %s%s" % [
 		flight["id"], flight["class"], flight["priority"], int(ceilf(float(flight["fuel"]))),
 		"R1 activa (RWY-27R bloqueada)" if storm_active else "Pistas normais",
-		runway, gate, search_algo, search_weight, gate
+		runway, gate, search_algo, search_weight, gate, ml_line
 	]
 	if f1_proof_label:
 		f1_proof_label.text = last_proof_text
@@ -2016,6 +2216,10 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 	flight["runway"] = runway
 	flight["gate"] = gate
 	flight["gate_idx"] = gate_idx
+	var delay_min := maxf(0.0, level_elapsed_min - float(flight.get("eta", 0.0)))
+	flight["delay_min"] = delay_min
+	last_flight_delay_min = delay_min
+	total_delay_min += delay_min
 	flight["waypoints"] = [
 		Vector3(-125.0, 24.0, rwy_z),
 		Vector3(-75.0, y_off, rwy_z)
@@ -2033,6 +2237,8 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 
 	var preview_pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
 	_draw_taxi_route(preview_pts)
+	# P1.7: pede rota real ao backend (redesenha ao chegar; fallback local já desenhado)
+	_request_taxi_route_for_assignment(flight, runway, gate)
 	_refresh_flight_list()
 	if tutorial_active and tutorial_step == 3:
 		_set_tutorial_step(4)
@@ -2167,7 +2373,10 @@ func _advance_flight_phase(flight: Dictionary, pos: Vector3) -> bool:
 			flight["wp_idx"] = 0
 		"landing_roll":
 			flight["state"] = "taxi_in"
-			flight["waypoints"] = _compute_taxi_waypoints(rwy_z, gx, y_off)
+			if flight.has("backend_taxi_pts") and flight["backend_taxi_pts"].size() > 0:
+				flight["waypoints"] = flight["backend_taxi_pts"]
+			else:
+				flight["waypoints"] = _compute_taxi_waypoints(rwy_z, gx, y_off)
 			flight["wp_idx"] = 0
 		"taxi_in":
 			flight["state"] = "turnaround"
@@ -2182,10 +2391,15 @@ func _advance_flight_phase(flight: Dictionary, pos: Vector3) -> bool:
 			flight["wp_idx"] = 0
 		"takeoff":
 			flight["state"] = "completed"
-			on_time_count += 1
-			score += 50
+			var f_delay := float(flight.get("delay_min", 0.0))
+			if f_delay <= 5.0:
+				on_time_count += 1
+				score += 50
+			else:
+				delayed_count += 1
+				score = maxi(0, score - int(f_delay) * 2)
 			_play_sfx(sfx_confirm)
-			status_label.text = "%s descolou com sucesso! (+50 pts)" % flight["id"]
+			status_label.text = "%s descolou! (Atraso: %.1f min)" % [flight["id"], f_delay]
 			var id: String = flight["id"]
 			if aircraft_nodes.has(id):
 				aircraft_nodes[id].queue_free()
@@ -2267,10 +2481,31 @@ func _compute_taxi_waypoints(rwy_z: float, gx: float, y_val: float) -> Array:
 		Vector3(gx, y_val, GATE_Z)
 	]
 
+func _get_algo_color(algo: String) -> Color:
+	var a := algo.to_lower()
+	if "dijkstra" in a:
+		return Color(0.30, 0.65, 1.0)
+	elif "greedy" in a:
+		return Color(1.0, 0.78, 0.22)
+	elif "bfs" in a:
+		return Color(0.76, 0.46, 1.0)
+	elif "dfs" in a:
+		return Color(1.0, 0.42, 0.30)
+	return Color(0.20, 0.95, 0.78)
+
 func _draw_taxi_route(pts: Array) -> void:
 	for child in route_container.get_children():
 		child.queue_free()
-	var mat := _material(Color(0.20, 0.95, 0.78), true, 0.2, 1.8)
+	var col := _get_algo_color(search_algo)
+	var mat := _material(col, true, 0.2, 1.8)
+	for i in range(pts.size()):
+		var node_dot := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.42
+		node_dot.mesh = sph
+		node_dot.position = pts[i] + Vector3(0, 0.08, 0)
+		node_dot.material_override = mat
+		route_container.add_child(node_dot)
 	for i in range(pts.size() - 1):
 		var a: Vector3 = pts[i]
 		var b: Vector3 = pts[i + 1]
@@ -2330,9 +2565,84 @@ func _show_level_result(victory: bool) -> void:
 		result_title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
 		result_btn.text = "Tentar Novamente"
 
-	result_body.text = "Pontuação: %d  |  Segurança: %d%%\nVoos concluídos: %d  |  Desviados: %d\nConflitos: %d" % [
-		score, safety, on_time_count, diverted_count, conflicts_count
+	var total_f := maxi(1, on_time_count + delayed_count + diverted_count)
+	var punctuality := float(on_time_count) / float(total_f)
+	result_body.text = "Pontuação: %d  |  Segurança: %d%%  |  Pontualidade: %.0f%%\nPontuais: %d  |  Atrasados: %d  |  Desviados: %d\nConflitos: %d  |  Atraso total: %.1f min" % [
+		score, safety, punctuality * 100.0, on_time_count, delayed_count, diverted_count, conflicts_count, total_delay_min
 	]
+	if victory and backend_client != null:
+		backend_client.request_ml("/api/adapt-difficulty", {
+			"pontualidade": punctuality,
+			"conflitos": conflicts_count,
+			"score_delta": score - ai_mirror_score,
+			"nivel_actual": current_level
+		})
+
+func _request_predict_delay(flight: Dictionary) -> void:
+	if backend_client == null:
+		return
+	var rwy_occ := 0
+	for r in runway_times:
+		if runway_times[r] > 0.0:
+			rwy_occ += 1
+	var gate_occ := 0
+	for g in gate_times:
+		if gate_times[g] > 0.0:
+			gate_occ += 1
+	var hora := (int(simulated_minutes) / 60) % 24
+	var wind := 52.0 if storm_active else (24.0 if weather_mode == 1 else (14.0 if weather_mode == 2 else 18.0))
+	backend_client.request_ml("/api/predict-delay", {
+		"hora_dia": hora,
+		"classe_aeronave": flight["class"],
+		"codigo_clima": weather_mode,
+		"vento_kmh": wind,
+		"ocupacao_pistas": rwy_occ,
+		"ocupacao_portoes": gate_occ,
+		"atraso_voo_anterior": minf(60.0, last_flight_delay_min),
+		"flight_id": flight["id"]
+	})
+
+func _on_backend_ml_ready(endpoint: String, result: Dictionary) -> void:
+	if endpoint == "/api/ml-metrics":
+		if f1_ml_label:
+			var clf: Dictionary = result.get("classificacao", {})
+			var reg: Dictionary = result.get("regressao", {})
+			var dados: Dictionary = result.get("dados", {})
+			f1_ml_label.text = (
+				"Classificador: DecisionTreeClassifier\n" +
+				"  Accuracy: %.1f%% | F1: %.1f%%\n" +
+				"Regressão: RandomForestRegressor\n" +
+				"  MAE: %.2f min | R²: %.2f\n" +
+				"Dataset: %d amostras (%d treino / %d teste)\n" +
+				"Estado: Ligado ao backend Python!"
+			) % [
+				float(clf.get("accuracy", 0.0)) * 100.0,
+				float(clf.get("f1_macro", clf.get("f1", 0.0))) * 100.0,
+				float(reg.get("mae", 0.0)),
+				float(reg.get("r2", 0.0)),
+				int(dados.get("total", 0)),
+				int(dados.get("treino", 0)),
+				int(dados.get("teste", 0)),
+			]
+	elif endpoint == "/api/predict-delay":
+		var fid := str(result.get("flight_id", ""))
+		for f in flights:
+			if f["id"] == fid:
+				f["risk"] = float(result.get("probabilidade_atraso", f["risk"]))
+				f["risco_ml"] = str(result.get("risco", ""))
+				f["atraso_ml"] = float(result.get("atraso_estimado_min", 0.0))
+				f["ml_factores"] = result.get("fatores_principais", [])
+				break
+		_update_selected_card()
+	elif endpoint == "/api/adapt-difficulty":
+		adapted_params = result
+		var perfil := str(result.get("perfil", "Intermédio"))
+		var just := str(result.get("justificacao", ""))
+		_show_toast("Adaptação ML: Perfil %s — %s" % [perfil, just], Color(0.14, 0.36, 0.56, 0.95))
+
+func _on_backend_ml_failed(endpoint: String, reason: String, _payload: Dictionary) -> void:
+	if endpoint == "/api/ml-metrics" and f1_ml_label:
+		f1_ml_label.text += "\n(Backend offline: %s)" % reason
 
 func _on_result_button_pressed() -> void:
 	_play_sfx(sfx_click)

@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 891.2429999999999 1835.3" width="891.2429999999999" height="1835.3" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Portoes" data-label="Portões de Embarque (z = -6.5)">
+  <rect x="40" y="40" width="811.2429999999999" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="40" width="811.2429999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Portões de Embarque (z = -6.5)</text>
+</g>
+<g class="subgraph" data-id="TWY_A" data-label="Taxiway A - Norte (z = 6.5)">
+  <rect x="216.80199999999996" y="208.9" width="434.3256666666667" height="860.9999999999999" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="216.80199999999996" y="208.9" width="434.3256666666667" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="228.80199999999996" y="222.9" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Taxiway A - Norte (z = 6.5)</text>
+</g>
+<g class="subgraph" data-id="TWY_B" data-label="Taxiway B - Sul / Desvio (z = 16.0)">
+  <rect x="314.7025" y="1129.8999999999999" width="282.461" height="351.6" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="314.7025" y="1129.8999999999999" width="282.461" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="326.7025" y="1143.8999999999999" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Taxiway B - Sul / Desvio (z = 16.0)</text>
+</g>
+<g class="subgraph" data-id="RWY_09L" data-label="Pista Principal RWY-09L (z = 28.0)">
+  <rect x="146.72833333333324" y="1541.4999999999998" width="637.2570000000001" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="146.72833333333324" y="1541.4999999999998" width="637.2570000000001" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="158.72833333333324" y="1555.4999999999998" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Pista Principal RWY-09L (z = 28.0)</text>
+</g>
+<g class="subgraph" data-id="RWY_27R" data-label="Pista Secundária RWY-27R (z = 52.0)">
+  <rect x="227.2748333333333" y="1698.3999999999999" width="476.164" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="227.2748333333333" y="1698.3999999999999" width="476.164" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="239.2748333333333" y="1712.3999999999999" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Pista Secundária RWY-27R (z = 52.0)</text>
+</g>
+<polyline class="edge" data-from="G1" data-to="A_G1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="647.247,120.9 647.2469999999998,178.9 421.32849999999996,178.9 421.32849999999996,337.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="G2" data-to="A_G2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="510.6069999999999,120.9 510.60699999999997,166.9 361.39466666666664,166.9 361.39466666666664,471.6 374.67516666666666,471.6 374.67516666666666,507.6" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="G3" data-to="A_G3" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="782.4049999999999,120.9 782.4049999999999,568.5 438.72599999999994,568.5 438.72599999999994,592.5" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="G4" data-to="A_G4" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="377.3014999999999,120.9 377.3014999999999,154.9 336.96899999999994,154.9 336.96899999999994,641.4 395.94899999999996,641.4 395.94899999999996,677.4" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="G5" data-to="A_G5" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="245.84849999999997,120.9 245.84849999999997,178.9 301.7988333333333,178.9 301.79883333333333,847.1999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="G6" data-to="A_G6" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="110.6905,120.9 110.6905,908.0999999999999 290.08599999999996,908.0999999999999 290.08599999999996,932.0999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_W" data-to="B_W" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="574.8796666666667,289.8 574.8796666666667,313.8 524.6205,313.8 524.6205,1173.8999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_W" data-to="R09_W" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="524.6205,1210.8 524.6205,1234.8 701.8093333333334,1234.8 701.8093333333334,1585.4999999999998" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="R09_W" data-to="R27_W" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="701.8093333333334,1622.3999999999999 701.8093333333334,1680.3999999999999 621.2628333333333,1680.3999999999999 621.2628333333333,1742.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_C1" data-to="B_C1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="453.21933333333334,459.6 453.21933333333334,471.6 532.0889999999999,471.6 532.0889999999999,1099.8999999999999 457.0775,1099.8999999999999 457.0775,1258.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_C1" data-to="R09_C1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="495.01983333333334,1295.6999999999998 495.01983333333334,1523.4999999999998 383.69883333333325,1523.4999999999998 383.69883333333325,1585.4999999999998" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_C2" data-to="B_C2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="427.9633333333333,799.1999999999999 427.9633333333333,1111.8999999999999 408.1351666666667,1111.8999999999999 408.1351666666667,1343.7" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_C2" data-to="R09_C2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="426.4888333333333,1380.6 426.4888333333333,1404.6 542.9393333333333,1404.6 542.9393333333333,1585.4999999999998" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="R09_C2" data-to="R27_C2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="542.9393333333333,1622.3999999999999 542.9393333333333,1680.3999999999999 462.39283333333333,1680.3999999999999 462.39283333333333,1742.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_E" data-to="B_E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="290.08599999999996,1053.8999999999999 290.08599999999996,1111.8999999999999 360.4278333333333,1111.8999999999999 360.4278333333333,1392.6 366.4218333333333,1392.6 366.4218333333333,1428.6" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_E" data-to="R09_E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="384.2815,1465.5 384.2815,1511.4999999999998 225.94033333333323,1511.4999999999998 225.94033333333323,1585.4999999999998" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="R09_E" data-to="R27_E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="225.94033333333323,1622.3999999999999 225.94033333333323,1680.3999999999999 306.48683333333327,1680.3999999999999 306.4868333333333,1742.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_W" data-to="A_G1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="574.8796666666667,289.8 574.8796666666667,313.8 433.0131666666666,313.8 433.0131666666666,337.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G1" data-to="A_C1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="433.0131666666666,374.70000000000005 433.0131666666666,422.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_C1" data-to="A_G2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="412.80699999999996,459.6 412.80699999999996,471.6 399.52649999999994,471.6 399.52649999999994,507.6" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G2" data-to="A_G3" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="387.1008333333333,544.5 387.1008333333333,568.5 438.72599999999994,568.5 438.72599999999994,592.5" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G3" data-to="A_G4" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="438.726,629.4 438.726,641.4 420.8003333333333,641.4 420.8003333333333,677.4" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G4" data-to="A_C2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="408.37466666666666,714.3 408.37466666666666,762.3" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_C2" data-to="A_G5" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="388.78599999999994,799.1999999999999 388.78599999999994,811.1999999999999 326.6501666666667,811.1999999999999 326.6501666666667,847.1999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G5" data-to="A_G6" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="314.2245,884.0999999999999 314.2245,908.0999999999999 290.08599999999996,908.0999999999999 290.08599999999996,932.0999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="A_G6" data-to="A_E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="290.08599999999996,968.9999999999999 290.08599999999996,1016.9999999999999" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_W" data-to="B_C1" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="524.6205,1210.8 524.6205,1234.8 476.0486666666667,1234.8 476.0486666666667,1258.8" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_C1" data-to="B_C2" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="457.0775,1295.6999999999998 457.0775,1307.6999999999998 444.8425,1307.6999999999998 444.8425,1343.6999999999998" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B_C2" data-to="B_E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="426.4888333333333,1380.6 426.4888333333333,1404.6 384.2815,1404.6 384.2815,1428.6" fill="none" stroke="var(--_line)" stroke-width="1" />
+<g class="node" data-id="G1" data-label="G1 (-30, -6.5)" data-shape="rectangle">
+  <rect x="592.9269999999999" y="84" width="108.64" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="647.247" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G1 (-30, -6.5)</text>
+</g>
+<g class="node" data-id="G2" data-label="G2 (-18, -6.5)" data-shape="rectangle">
+  <rect x="456.2869999999999" y="84" width="108.64" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="510.6069999999999" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G2 (-18, -6.5)</text>
+</g>
+<g class="node" data-id="G3" data-label="G3 (-6, -6.5)" data-shape="rectangle">
+  <rect x="729.5669999999999" y="84" width="105.676" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="782.4049999999999" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G3 (-6, -6.5)</text>
+</g>
+<g class="node" data-id="G4" data-label="G4 (6, -6.5)" data-shape="rectangle">
+  <rect x="326.3159999999999" y="84" width="101.971" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="377.3014999999999" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G4 (6, -6.5)</text>
+</g>
+<g class="node" data-id="G5" data-label="G5 (18, -6.5)" data-shape="rectangle">
+  <rect x="193.38099999999997" y="84" width="104.93499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="245.84849999999997" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G5 (18, -6.5)</text>
+</g>
+<g class="node" data-id="G6" data-label="G6 (30, -6.5)" data-shape="rectangle">
+  <rect x="56" y="84" width="109.381" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="110.6905" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G6 (30, -6.5)</text>
+</g>
+<g class="node" data-id="A_W" data-label="A_W (-68, 6.5)" data-shape="rectangle">
+  <rect x="514.6316666666667" y="252.9" width="120.49599999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="574.8796666666667" y="271.35" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_W (-68, 6.5)</text>
+</g>
+<g class="node" data-id="A_G1" data-label="A_G1" data-shape="rectangle">
+  <rect x="397.95916666666665" y="337.8" width="70.108" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="433.0131666666666" y="356.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G1</text>
+</g>
+<g class="node" data-id="A_C1" data-label="A_C1 (-24, 6.5)" data-shape="rectangle">
+  <rect x="372.39466666666664" y="422.70000000000005" width="121.23700000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="433.0131666666666" y="441.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_C1 (-24, 6.5)</text>
+</g>
+<g class="node" data-id="A_G2" data-label="A_G2" data-shape="rectangle">
+  <rect x="349.8238333333333" y="507.6" width="74.554" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="387.1008333333333" y="526.0500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G2</text>
+</g>
+<g class="node" data-id="A_G3" data-label="A_G3" data-shape="rectangle">
+  <rect x="401.44899999999996" y="592.5" width="74.554" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="438.72599999999994" y="610.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G3</text>
+</g>
+<g class="node" data-id="A_G4" data-label="A_G4" data-shape="rectangle">
+  <rect x="371.09766666666667" y="677.4" width="74.554" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="408.37466666666666" y="695.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G4</text>
+</g>
+<g class="node" data-id="A_C2" data-label="A_C2 (12, 6.5)" data-shape="rectangle">
+  <rect x="349.60866666666664" y="762.3" width="117.53200000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="408.37466666666666" y="780.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_C2 (12, 6.5)</text>
+</g>
+<g class="node" data-id="A_G5" data-label="A_G5" data-shape="rectangle">
+  <rect x="276.9475" y="847.1999999999999" width="74.554" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="314.2245" y="865.65" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G5</text>
+</g>
+<g class="node" data-id="A_G6" data-label="A_G6" data-shape="rectangle">
+  <rect x="252.80899999999997" y="932.0999999999999" width="74.554" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="290.08599999999996" y="950.55" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_G6</text>
+</g>
+<g class="node" data-id="A_E" data-label="A_E (45, 6.5)" data-shape="rectangle">
+  <rect x="232.80199999999996" y="1016.9999999999999" width="114.568" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="290.08599999999996" y="1035.4499999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">A_E (45, 6.5)</text>
+</g>
+<g class="node" data-id="B_W" data-label="B_W (-68, 16)" data-shape="rectangle">
+  <rect x="468.0775" y="1173.8999999999999" width="113.086" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="524.6205" y="1192.35" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">B_W (-68, 16)</text>
+</g>
+<g class="node" data-id="B_C1" data-label="B_C1 (-24, 16)" data-shape="rectangle">
+  <rect x="419.1351666666667" y="1258.8" width="113.827" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="476.0486666666667" y="1277.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">B_C1 (-24, 16)</text>
+</g>
+<g class="node" data-id="B_C2" data-label="B_C2 (12, 16)" data-shape="rectangle">
+  <rect x="371.4278333333333" y="1343.6999999999998" width="110.122" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="426.4888333333333" y="1362.1499999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">B_C2 (12, 16)</text>
+</g>
+<g class="node" data-id="B_E" data-label="B_E (45, 16)" data-shape="rectangle">
+  <rect x="330.7025" y="1428.6" width="107.158" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="384.2815" y="1447.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">B_E (45, 16)</text>
+</g>
+<g class="node" data-id="R09_W" data-label="R09_W (-68, 28)" data-shape="rectangle">
+  <rect x="635.6333333333333" y="1585.4999999999998" width="132.352" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="701.8093333333334" y="1603.9499999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R09_W (-68, 28)</text>
+</g>
+<g class="node" data-id="R09_C1" data-label="R09_C1 (-24, 28)" data-shape="rectangle">
+  <rect x="317.1523333333333" y="1585.4999999999998" width="133.09300000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="383.69883333333325" y="1603.9499999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R09_C1 (-24, 28)</text>
+</g>
+<g class="node" data-id="R09_C2" data-label="R09_C2 (12, 28)" data-shape="rectangle">
+  <rect x="478.2453333333333" y="1585.4999999999998" width="129.38800000000003" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="542.9393333333333" y="1603.9499999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R09_C2 (12, 28)</text>
+</g>
+<g class="node" data-id="R09_E" data-label="R09_E (45, 28)" data-shape="rectangle">
+  <rect x="162.72833333333324" y="1585.4999999999998" width="126.424" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="225.94033333333323" y="1603.9499999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R09_E (45, 28)</text>
+</g>
+<g class="node" data-id="R27_W" data-label="R27_W (-68, 52)" data-shape="rectangle">
+  <rect x="555.0868333333333" y="1742.3999999999999" width="132.352" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="621.2628333333333" y="1760.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R27_W (-68, 52)</text>
+</g>
+<g class="node" data-id="R27_C2" data-label="R27_C2 (12, 52)" data-shape="rectangle">
+  <rect x="397.69883333333325" y="1742.3999999999999" width="129.38800000000003" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="462.3928333333333" y="1760.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R27_C2 (12, 52)</text>
+</g>
+<g class="node" data-id="R27_E" data-label="R27_E (45, 52)" data-shape="rectangle">
+  <rect x="243.2748333333333" y="1742.3999999999999" width="126.424" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="306.4868333333333" y="1760.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">R27_E (45, 52)</text>
+</g>
+</svg>
