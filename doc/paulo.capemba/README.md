@@ -5,6 +5,7 @@ Cada funcionalidade tem aqui um documento com o que faz, como correr e o que afe
 
 | Tarefa | Estado | Documento |
 |---|---|---|
+| Guia de estudo (IA, jogo e projecto, a partir do zero) | Feito | [GUIA-DE-ESTUDO.md](GUIA-DE-ESTUDO.md) |
 | Requisitos e instalação | Feito | [requisitos.md](requisitos.md) |
 | P3.1 Dataset de voos | Feito | [P3.1-dataset.md](P3.1-dataset.md) |
 | P3.2 Treino dos modelos | Feito | [P3.2-treino-modelos.md](P3.2-treino-modelos.md) |
