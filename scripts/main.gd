@@ -34,6 +34,8 @@ var sky_mat: ProceduralSkyMaterial
 var sun_light: DirectionalLight3D
 var tower_radar: Node3D
 var route_container: Node3D
+var obstacle_container: Node3D
+var blocked_twy_segment: String = ""
 var rain_particles: GPUParticles3D
 var clouds: Array[Node3D] = []
 var runway_lights: Array[StandardMaterial3D] = []
@@ -79,6 +81,9 @@ var toast_panel: PanelContainer
 var toast_label: Label
 var menu_panel: PanelContainer
 var left_panel_ref: PanelContainer
+var left_body_col: VBoxContainer
+var radar_toggle_btn: Button
+var radar_collapsed: bool = false
 var bottom_bar_ref: PanelContainer
 var tutorial_panel: PanelContainer
 var tutorial_title: Label
@@ -111,7 +116,8 @@ var font_bold: Font
 
 const GATE_X: Array[float] = [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0]
 const GATE_Z: float = -6.5
-const TWY_Z: float = 11.0
+const TWY_Z: float = 6.5
+const TWY_B_Z: float = 16.0
 const RUNWAY_Z: Dictionary = {"09L": 28.0, "27R": 52.0}
 
 func _ready() -> void:
@@ -207,6 +213,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F1:
 			_toggle_defense_panel()
+		elif event.keycode == KEY_TAB and game_started:
+			_toggle_radar_panel()
 		elif event.keycode == KEY_SPACE and game_started and not level_ended:
 			_toggle_pause()
 		elif (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and game_started and not level_ended:
@@ -340,6 +348,10 @@ func _create_world() -> void:
 	route_container.name = "RouteLines"
 	add_child(route_container)
 
+	obstacle_container = Node3D.new()
+	obstacle_container.name = "TaxiwayObstacles"
+	add_child(obstacle_container)
+
 	_create_camera()
 
 func _add_runway(pos: Vector3, size: Vector3, label_text: String, is_main: bool) -> void:
@@ -437,51 +449,57 @@ func _add_runway(pos: Vector3, size: Vector3, label_text: String, is_main: bool)
 func _create_apron_and_taxiways() -> void:
 	var apron := MeshInstance3D.new()
 	var abox := BoxMesh.new()
-	abox.size = Vector3(110, 0.06, 26)
+	abox.size = Vector3(110, 0.06, 22)
 	apron.mesh = abox
-	apron.position = Vector3(0, 0.02, -6)
+	apron.position = Vector3(0, 0.02, -7)
 	apron.material_override = _material(Color(0.36, 0.39, 0.41), false, 0.88)
 	add_child(apron)
 
-	var twy := MeshInstance3D.new()
-	var tbox := BoxMesh.new()
-	tbox.size = Vector3(160, 0.06, 7.5)
-	twy.mesh = tbox
-	twy.position = Vector3(-4, 0.03, TWY_Z)
-	twy.material_override = _material(Color(0.20, 0.22, 0.24), false, 0.85)
-	add_child(twy)
+	# Parallel taxiways: TWY_A (z=6.5) and TWY_B (z=16.0)
+	for tz in [TWY_Z, TWY_B_Z]:
+		var twy := MeshInstance3D.new()
+		var tbox := BoxMesh.new()
+		tbox.size = Vector3(145, 0.06, 6.2)
+		twy.mesh = tbox
+		twy.position = Vector3(-11, 0.03, tz)
+		twy.material_override = _material(Color(0.20, 0.22, 0.24), false, 0.85)
+		add_child(twy)
 
-	for cx in [-68.0, 45.0]:
+	# Cross taxiways: West (-68), Center-West (-24), Center-East (12), East (45)
+	for cx in [-68.0, -24.0, 12.0, 45.0]:
+		var full_len := 46.0 if cx != -24.0 else 22.0
+		var center_z := 29.0 if cx != -24.0 else 17.0
 		var cross := MeshInstance3D.new()
 		var cbox := BoxMesh.new()
-		cbox.size = Vector3(7.5, 0.055, 44)
+		cbox.size = Vector3(6.2, 0.055, full_len)
 		cross.mesh = cbox
-		cross.position = Vector3(cx, 0.03, 30.0)
+		cross.position = Vector3(cx, 0.03, center_z)
 		cross.material_override = _material(Color(0.20, 0.22, 0.24), false, 0.85)
 		add_child(cross)
 
 	var yellow_mat := _material(Color(0.94, 0.78, 0.22))
-	for i in range(20):
-		var dash := MeshInstance3D.new()
-		var dbox := BoxMesh.new()
-		dbox.size = Vector3(4.2, 0.02, 0.24)
-		dash.mesh = dbox
-		dash.position = Vector3(-76 + i * 7.8, 0.07, TWY_Z)
-		dash.material_override = yellow_mat
-		add_child(dash)
-
 	var blue_mat := _material(Color(0.22, 0.68, 1.0), true, 0.2, 1.5)
 	taxi_lights.append(blue_mat)
-	for i in range(15):
-		var lx := -74.0 + i * 10.5
-		for z_off in [-3.9, 3.9]:
-			var tl := MeshInstance3D.new()
-			var ts := SphereMesh.new()
-			ts.radius = 0.18
-			tl.mesh = ts
-			tl.position = Vector3(lx, 0.18, TWY_Z + z_off)
-			tl.material_override = blue_mat
-			add_child(tl)
+	for tz in [TWY_Z, TWY_B_Z]:
+		for i in range(18):
+			var dash := MeshInstance3D.new()
+			var dbox := BoxMesh.new()
+			dbox.size = Vector3(4.0, 0.02, 0.22)
+			dash.mesh = dbox
+			dash.position = Vector3(-76 + i * 7.5, 0.07, tz)
+			dash.material_override = yellow_mat
+			add_child(dash)
+
+		for i in range(14):
+			var lx := -74.0 + i * 10.5
+			for z_off in [-3.2, 3.2]:
+				var tl := MeshInstance3D.new()
+				var ts := SphereMesh.new()
+				ts.radius = 0.16
+				tl.mesh = ts
+				tl.position = Vector3(lx, 0.18, tz + z_off)
+				tl.material_override = blue_mat
+				add_child(tl)
 
 func _create_road_grid() -> void:
 	var road_mat := _material(Color(0.16, 0.17, 0.19), false, 0.9)
@@ -937,9 +955,22 @@ func _create_ui() -> void:
 	left_col.add_theme_constant_override("separation", 8)
 	left_panel.add_child(left_col)
 
-	var title := _make_label("TRÁFEGO AÉREO (RADAR)", 16, true, Color(0.55, 0.85, 1.0))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	left_col.add_child(title)
+	var header_row := HBoxContainer.new()
+	left_col.add_child(header_row)
+
+	var title := _make_label("TRÁFEGO AÉREO (RADAR)", 15, true, Color(0.55, 0.85, 1.0))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header_row.add_child(title)
+
+	radar_toggle_btn = _make_button("◀", Color(0.14, 0.24, 0.36))
+	radar_toggle_btn.custom_minimum_size = Vector2(38, 30)
+	radar_toggle_btn.pressed.connect(_toggle_radar_panel)
+	header_row.add_child(radar_toggle_btn)
+
+	left_body_col = VBoxContainer.new()
+	left_body_col.add_theme_constant_override("separation", 8)
+	left_col.add_child(left_body_col)
 
 	flight_list = ItemList.new()
 	flight_list.custom_minimum_size = Vector2(304, 175)
@@ -947,12 +978,12 @@ func _create_ui() -> void:
 		flight_list.add_theme_font_override("font", font_regular)
 	flight_list.add_theme_font_size_override("font_size", 14)
 	flight_list.item_selected.connect(_on_flight_selected)
-	left_col.add_child(flight_list)
+	left_body_col.add_child(flight_list)
 
 	# --- Selected Flight Card ---
 	var card_panel := PanelContainer.new()
 	_style_panel(card_panel, Color(0.08, 0.15, 0.24, 0.95))
-	left_col.add_child(card_panel)
+	left_body_col.add_child(card_panel)
 	var card_col := VBoxContainer.new()
 	card_col.add_theme_constant_override("separation", 4)
 	card_panel.add_child(card_col)
@@ -969,7 +1000,7 @@ func _create_ui() -> void:
 	card_col.add_child(card_compat)
 
 	var rwy_row := HBoxContainer.new()
-	left_col.add_child(rwy_row)
+	left_body_col.add_child(rwy_row)
 	var rwy_lbl := _make_label("Pista:", 14, true)
 	rwy_lbl.custom_minimum_size = Vector2(80, 30)
 	rwy_row.add_child(rwy_lbl)
@@ -984,7 +1015,7 @@ func _create_ui() -> void:
 	rwy_row.add_child(runway_option)
 
 	var gate_row := HBoxContainer.new()
-	left_col.add_child(gate_row)
+	left_body_col.add_child(gate_row)
 	var gate_lbl := _make_label("Portão:", 14, true)
 	gate_lbl.custom_minimum_size = Vector2(80, 30)
 	gate_row.add_child(gate_lbl)
@@ -1000,7 +1031,7 @@ func _create_ui() -> void:
 
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 8)
-	left_col.add_child(btn_row)
+	left_body_col.add_child(btn_row)
 
 	var assign_btn := _make_button("Atribuir Voo", Color(0.14, 0.48, 0.72))
 	assign_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1015,7 +1046,7 @@ func _create_ui() -> void:
 	status_label = _make_label("Clique num voo no radar (ou no 3D) para atribuir.", 13, false, Color(0.85, 0.90, 0.95))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.custom_minimum_size = Vector2(300, 52)
-	left_col.add_child(status_label)
+	left_body_col.add_child(status_label)
 
 	# --- Right Tower Status Panel ---
 	var right_panel := PanelContainer.new()
@@ -1508,6 +1539,21 @@ func _toggle_defense_panel() -> void:
 	if defense_panel:
 		defense_panel.visible = not defense_panel.visible
 
+func _toggle_radar_panel() -> void:
+	_play_sfx(sfx_click)
+	radar_collapsed = not radar_collapsed
+	if left_body_col:
+		left_body_col.visible = not radar_collapsed
+	if radar_toggle_btn:
+		radar_toggle_btn.text = "▶" if radar_collapsed else "◀"
+	if left_panel_ref:
+		if radar_collapsed:
+			left_panel_ref.offset_right = 230
+			left_panel_ref.offset_bottom = 128
+		else:
+			left_panel_ref.offset_right = 342
+			left_panel_ref.offset_bottom = 615
+
 func _cycle_speed() -> void:
 	_play_sfx(sfx_click)
 	if sim_speed == 1.0:
@@ -1632,28 +1678,58 @@ func _start_level(lvl: int) -> void:
 	_apply_weather_visuals()
 
 	_seed_flights_for_level(lvl)
+	_spawn_taxiway_obstacles(lvl)
 	_spawn_radar_aircraft()
 	_refresh_flight_list()
 	_play_sfx(sfx_bong)
+
+func _spawn_taxiway_obstacles(lvl: int) -> void:
+	for c in obstacle_container.get_children():
+		c.queue_free()
+	if lvl == 1:
+		blocked_twy_segment = ""
+		return
+	elif lvl == 2:
+		blocked_twy_segment = "center" # Blocks TWY_A between x=-24 and x=12
+	elif lvl == 3:
+		blocked_twy_segment = "east"   # Blocks TWY_A between x=12 and x=45
+	else:
+		blocked_twy_segment = "west"   # Blocks TWY_A between x=-68 and x=-24
+
+	var seg_x := -6.0 if blocked_twy_segment == "center" else (28.5 if blocked_twy_segment == "east" else -46.0)
+	var strip := MeshInstance3D.new()
+	var sbox := BoxMesh.new()
+	sbox.size = Vector3(14.0, 0.08, 4.4)
+	strip.mesh = sbox
+	strip.position = Vector3(seg_x, 0.08, TWY_Z)
+	strip.material_override = _material(Color(0.95, 0.22, 0.20), true, 0.3, 1.4)
+	obstacle_container.add_child(strip)
+
+	for dx in [-6.5, 0.0, 6.5]:
+		var cone := _instance_model("res://assets/models/cone.glb")
+		if cone:
+			cone.position = Vector3(seg_x + dx, 0.95, TWY_Z)
+			cone.scale = Vector3(0.0015, 0.0015, 0.0015)
+			obstacle_container.add_child(cone)
 
 func _seed_flights_for_level(lvl: int) -> void:
 	flights.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 100 + lvl * 37
-	var count := 5 + lvl * 2 # L1:7, L2:9, L3:11, L4:13
-	var classes := ["S", "M"] if lvl == 1 else ["S", "M", "L"]
+	var count := 7 if lvl == 1 else (11 if lvl == 2 else (14 if lvl == 3 else 16))
+	var classes := ["S", "M"] if lvl == 1 else ["S", "S", "M", "L", "L", "M"]
 	var prefixes := ["TP", "AZ", "LX", "IB", "AF", "LH"]
 
 	for i in range(count):
 		var cls: String = classes[i % classes.size()]
 		var prio := "Regular"
-		var fuel := rng.randf_range(18.0, 34.0)
-		if (lvl >= 2 and i == 2) or (lvl >= 3 and i == 5):
+		var fuel := rng.randf_range(16.0, 26.0) if lvl == 1 else rng.randf_range(10.0, 17.5)
+		if (lvl >= 2 and i % 5 == 2):
 			prio = "Emergência"
-			fuel = rng.randf_range(11.0, 15.0)
+			fuel = rng.randf_range(8.5, 12.5)
 		elif i % 3 == 1:
 			prio = "VIP"
-			fuel = rng.randf_range(15.0, 24.0)
+			fuel = rng.randf_range(11.0, 16.0)
 
 		flights.append({
 			"id": "%s%d" % [prefixes[i % prefixes.size()], 100 + lvl * 50 + i * 7],
@@ -1946,8 +2022,8 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 	]
 	flight["wp_idx"] = 0
 	flight["turnaround_timer"] = 0.0
-	runway_times[runway] = 4.5
-	gate_times[gate] = 20.0
+	runway_times[runway] = 7.5 if storm_active else 5.5
+	gate_times[gate] = 26.0
 	score += 100
 	_play_sfx(sfx_confirm)
 	status_label.text = "%s autorizado: %s -> %s" % [flight["id"], runway, gate]
@@ -1955,7 +2031,8 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 	if aircraft_nodes.has(flight["id"]):
 		aircraft_nodes[flight["id"]].position = Vector3(-135.0, 28.0, rwy_z)
 
-	_draw_taxi_route(rwy_z, gx)
+	var preview_pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
+	_draw_taxi_route(preview_pts)
 	_refresh_flight_list()
 	if tutorial_active and tutorial_step == 3:
 		_set_tutorial_step(4)
@@ -2090,11 +2167,7 @@ func _advance_flight_phase(flight: Dictionary, pos: Vector3) -> bool:
 			flight["wp_idx"] = 0
 		"landing_roll":
 			flight["state"] = "taxi_in"
-			flight["waypoints"] = [
-				Vector3(45.0, y_off, TWY_Z),
-				Vector3(gx, y_off, TWY_Z),
-				Vector3(gx, y_off, GATE_Z)
-			]
+			flight["waypoints"] = _compute_taxi_waypoints(rwy_z, gx, y_off)
 			flight["wp_idx"] = 0
 		"taxi_in":
 			flight["state"] = "turnaround"
@@ -2166,15 +2239,37 @@ func _update_vehicles(dt: float) -> void:
 				node.position += to_s.normalized() * minf(to_s.length(), 11.0 * dt)
 				node.look_at(v["start"], Vector3.UP)
 
-func _draw_taxi_route(rwy_z: float, gx: float) -> void:
+func _compute_taxi_waypoints(rwy_z: float, gx: float, y_val: float) -> Array:
+	var needs_detour := false
+	if blocked_twy_segment == "center" and gx < 12.0:
+		needs_detour = true
+	elif blocked_twy_segment == "east" and gx < 45.0:
+		needs_detour = true
+	elif blocked_twy_segment == "west" and gx < -24.0:
+		needs_detour = true
+	if search_algo == "DFS":
+		needs_detour = true
+
+	if needs_detour:
+		var cross_x := -24.0 if gx <= -18.0 else 12.0
+		return [
+			Vector3(45.0, y_val, rwy_z),
+			Vector3(45.0, y_val, TWY_B_Z),
+			Vector3(cross_x, y_val, TWY_B_Z),
+			Vector3(cross_x, y_val, TWY_Z),
+			Vector3(gx, y_val, TWY_Z),
+			Vector3(gx, y_val, GATE_Z)
+		]
+	return [
+		Vector3(45.0, y_val, rwy_z),
+		Vector3(45.0, y_val, TWY_Z),
+		Vector3(gx, y_val, TWY_Z),
+		Vector3(gx, y_val, GATE_Z)
+	]
+
+func _draw_taxi_route(pts: Array) -> void:
 	for child in route_container.get_children():
 		child.queue_free()
-	var pts := [
-		Vector3(45.0, 0.14, rwy_z),
-		Vector3(45.0, 0.14, TWY_Z),
-		Vector3(gx, 0.14, TWY_Z),
-		Vector3(gx, 0.14, GATE_Z)
-	]
 	var mat := _material(Color(0.20, 0.95, 0.78), true, 0.2, 1.8)
 	for i in range(pts.size() - 1):
 		var a: Vector3 = pts[i]
