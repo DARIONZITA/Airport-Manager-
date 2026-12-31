@@ -3,8 +3,8 @@ extends Node
 ## P1.6 - Pool de HTTPRequest para o backend FastAPI (rotas, CSP/regras, ML/mirror).
 ## Timeout 2.5s e fallback por sinal quando o servidor estiver desligado.
 
-signal route_ready(result: Dictionary)
-signal route_failed(reason: String, payload: Dictionary)
+signal route_ready(result: Dictionary, context: Dictionary)
+signal route_failed(reason: String, payload: Dictionary, context: Dictionary)
 signal schedule_ready(result: Dictionary)
 signal schedule_failed(reason: String, payload: Dictionary)
 signal ml_ready(endpoint: String, result: Dictionary)
@@ -48,12 +48,18 @@ func is_server_reachable_hint() -> bool:
 	return true
 
 
-func request_taxi_route(payload: Dictionary) -> bool:
+func request_taxi_route(payload: Dictionary, context: Dictionary = {}) -> bool:
 	if _route_busy:
-		# Pedido em curso: guardamos o mais recente (último estado do F1 ganha).
-		_pending_route = {"queued": payload}
-		return false
-	return _start_post(_route_http, "/api/taxi-route", payload, "_route")
+		var queued: Dictionary = _pending_route.get("queued", {})
+		var queued_context: Dictionary = queued.get("context", {})
+		if str(queued_context.get("purpose", "")) == "assignment" and str(context.get("purpose", "")) == "preview":
+			return true
+		_pending_route["queued"] = {"payload": payload, "context": context}
+		return true
+	var started := _start_post(_route_http, "/api/taxi-route", payload, "_route", context)
+	if started:
+		_pending_route["context"] = context
+	return started
 
 
 func request_schedule(payload: Dictionary) -> bool:
@@ -86,13 +92,13 @@ func request_ml_get(endpoint: String) -> bool:
 	return true
 
 
-func _start_post(http: HTTPRequest, path: String, payload: Dictionary, slot: String) -> bool:
+func _start_post(http: HTTPRequest, path: String, payload: Dictionary, slot: String, context: Dictionary = {}) -> bool:
 	var url := base_url.rstrip("/") + path
 	var headers := ["Content-Type: application/json"]
 	var body := JSON.stringify(payload)
 	var err := http.request(url, headers, HTTPClient.METHOD_POST, body)
 	if err != OK:
-		_on_request_start_error(slot, "HTTP request não iniciou (err=%d)" % err, payload, path)
+		_on_request_start_error(slot, "HTTP request não iniciou (err=%d)" % err, payload, path, context)
 		return false
 	_set_busy(slot, true)
 	if slot == "_route":
@@ -115,10 +121,10 @@ func _set_busy(slot: String, value: bool) -> void:
 			_ml_busy = value
 
 
-func _on_request_start_error(slot: String, reason: String, payload: Dictionary, endpoint: String = "") -> void:
+func _on_request_start_error(slot: String, reason: String, payload: Dictionary, endpoint: String = "", context: Dictionary = {}) -> void:
 	match slot:
 		"_route":
-			route_failed.emit(reason, payload)
+			route_failed.emit(reason, payload, context)
 		"_schedule":
 			schedule_failed.emit(reason, payload)
 		"_ml":
@@ -135,22 +141,19 @@ func _parse_json_body(body: PackedByteArray) -> Variant:
 func _on_route_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_route_busy = false
 	var payload: Dictionary = _pending_route.get("payload", {})
+	var context: Dictionary = _pending_route.get("context", {})
 	var parsed: Variant = _parse_json_body(body)
 	if result != HTTPRequest.RESULT_SUCCESS:
-		route_failed.emit("Falha de rede/timeout (result=%d)" % result, payload)
-		_drain_queue("_route")
-		return
-	if response_code < 200 or response_code >= 300:
+		route_failed.emit("Falha de rede/timeout (result=%d)" % result, payload, context)
+	elif response_code < 200 or response_code >= 300:
 		var detail := ""
 		if parsed is Dictionary and parsed.has("detail"):
 			detail = str(parsed["detail"])
-		route_failed.emit("HTTP %d %s" % [response_code, detail], payload)
-		_drain_queue("_route")
-		return
-	if parsed is Dictionary:
-		route_ready.emit(parsed)
+		route_failed.emit("HTTP %d %s" % [response_code, detail], payload, context)
+	elif parsed is Dictionary:
+		route_ready.emit(parsed, context)
 	else:
-		route_failed.emit("Resposta JSON inválida", payload)
+		route_failed.emit("Resposta JSON inválida", payload, context)
 	_drain_queue("_route")
 
 
@@ -205,8 +208,8 @@ func _drain_queue(slot: String) -> void:
 		"_route":
 			var q: Variant = _pending_route.get("queued", null)
 			_pending_route.erase("queued")
-			if q is Dictionary:
-				request_taxi_route(q)
+			if q is Dictionary and q.get("payload") is Dictionary and q.get("context") is Dictionary:
+				request_taxi_route(q["payload"], q["context"])
 		"_schedule":
 			var q: Variant = _pending_schedule.get("queued", null)
 			_pending_schedule.erase("queued")

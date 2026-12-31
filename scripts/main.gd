@@ -111,6 +111,7 @@ var f1_proof_label: Label
 var f1_ml_label: Label
 var route_hud_label: Label
 var _last_assigned_flight_id: String = ""
+var _last_drawn_route_key: String = ""
 var tower_info_labels: Array[Label] = []
 var defense_panel: PanelContainer
 var result_panel: PanelContainer
@@ -124,6 +125,7 @@ var font_bold: Font
 var backend_client: Node
 var _last_route_result: Dictionary = {}
 var _route_preview_active: bool = false
+var _pending_route_ctx: Dictionary = {}
 
 const BackendClientScript := preload("res://scripts/backend_client.gd")
 const RouteRequestBuilderScript := preload("res://scripts/route_request_builder.gd")
@@ -284,7 +286,7 @@ func _handle_3d_click(screen_pos: Vector2) -> void:
 			var g_idx: int = int(node.get_meta("gate_idx"))
 			gate_option.selected = g_idx
 			_play_sfx(sfx_click)
-			status_label.text = "Portão G%d seleccionado no mapa." % (g_idx + 1)
+			status_label.text = "Portão G%d selecionado no mapa." % (g_idx + 1)
 			if tutorial_active and tutorial_step == 2:
 				_set_tutorial_step(3)
 
@@ -1014,7 +1016,7 @@ func _create_ui() -> void:
 	card_col.add_theme_constant_override("separation", 4)
 	card_panel.add_child(card_col)
 
-	card_title = _make_label("Nenhum voo seleccionado", 14, true, Color(0.95, 0.97, 1.0))
+	card_title = _make_label("Nenhum voo selecionado", 14, true, Color(0.95, 0.97, 1.0))
 	card_col.add_child(card_title)
 	card_fuel_bar = ProgressBar.new()
 	card_fuel_bar.custom_minimum_size = Vector2(280, 14)
@@ -1564,7 +1566,6 @@ func _request_taxi_route_preview() -> void:
 	if ctx.is_empty():
 		f1_search_stats.text = "%s (w=%.1f) | Aguardando voo para calcular rota..." % [search_algo, search_weight]
 		return
-	_last_assigned_flight_id = ""
 	_route_preview_active = true
 	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
 		ctx.get("flight", {}),
@@ -1577,48 +1578,58 @@ func _request_taxi_route_preview() -> void:
 		flights
 	)
 	f1_search_stats.text = "FONTE: A CONSULTAR MOTOR PYTHON... | %s (w=%.1f)" % [search_algo, search_weight]
-	if backend_client == null or not backend_client.request_taxi_route(payload):
-		# Se o pedido não arrancou (cliente ocupado/off), tentamos fallback local depois da resposta atual.
-		if backend_client == null:
-			_apply_local_route_fallback(payload, "Backend não inicializado")
+	if backend_client == null:
+		_apply_local_route_fallback(payload, "Backend não inicializado", {"purpose": "preview"})
+	else:
+		backend_client.request_taxi_route(payload, {"purpose": "preview"})
 
 func _current_route_context() -> Dictionary:
-	# Usa o voo selecionado em radar; senão o próximo candidato.
-	var flight: Dictionary = {}
+	# 1) Voo selecionado tem prioridade (o utilizador escolhe o que quer ver).
 	if selected_index >= 0 and selected_index < flights.size():
-		var f: Dictionary = flights[selected_index]
-		if f.get("state", "") == "radar":
-			flight = f
-	if flight.is_empty():
+		var sel: Dictionary = flights[selected_index]
+		var st := str(sel.get("state", ""))
+		if st in ["approaching", "landing_roll", "taxi_in"] and sel.has("runway") and sel.has("gate"):
+			_last_assigned_flight_id = str(sel.get("id", ""))
+			return {"flight": sel, "runway": str(sel["runway"]), "gate": str(sel["gate"])}
+		if st == "radar":
+			_last_assigned_flight_id = ""
+			var rwy := "09L" if int(runway_option.selected) == 0 else "27R"
+			if str(sel.get("class", "S")) == "L":
+				rwy = "09L"
+			return {"flight": sel, "runway": rwy, "gate": "G%d" % (gate_option.selected + 1)}
+
+	# 2) Sem selec??o: seguir o ?ltimo voo atribu?do/activo.
+	if _last_assigned_flight_id != "":
 		for f in flights:
-			if f is Dictionary and f.get("state", "") == "radar":
-				flight = f
+			if f is Dictionary and str(f.get("id", "")) == _last_assigned_flight_id:
+				var st2 := str(f.get("state", ""))
+				if st2 in ["approaching", "landing_roll", "taxi_in"] and f.has("runway") and f.has("gate"):
+					return {"flight": f, "runway": str(f["runway"]), "gate": str(f["gate"])}
 				break
-	if flight.is_empty():
-		return {}
-	var runway := "09L"
-	if int(runway_option.selected) == 1:
-		runway = "27R"
-	var gate := "G%d" % (gate_option.selected + 1)
-	# Mantém escolha compatível com a classe quando possível (só para preview).
-	if flight.get("class", "S") == "L" and runway != "09L":
-		runway = "09L"
-	return {"flight": flight, "runway": runway, "gate": gate}
+	for f in flights:
+		if f is Dictionary and str(f.get("state", "")) in ["approaching", "landing_roll", "taxi_in"] and f.has("runway") and f.has("gate"):
+			_last_assigned_flight_id = str(f.get("id", ""))
+			return {"flight": f, "runway": str(f["runway"]), "gate": str(f["gate"])}
 
-func _on_backend_route_ready(result: Dictionary) -> void:
+	# 3) Preview do primeiro voo em radar.
+	for f in flights:
+		if f is Dictionary and str(f.get("state", "")) == "radar":
+			_last_assigned_flight_id = ""
+			var rwy := "09L" if int(runway_option.selected) == 0 else "27R"
+			if str(f.get("class", "S")) == "L":
+				rwy = "09L"
+			return {"flight": f, "runway": rwy, "gate": "G%d" % (gate_option.selected + 1)}
+	_last_assigned_flight_id = ""
+	return {}
+
+func _on_backend_route_ready(result: Dictionary, context: Dictionary) -> void:
 	_last_route_result = result
-	if not _route_preview_active:
-		return
-	_apply_route_result_to_ui(result, false, "")
+	_apply_route_result_to_ui(result, false, "", context)
 
-func _on_backend_route_failed(reason: String, payload: Dictionary) -> void:
-	if not _route_preview_active:
-		return
-	_apply_local_route_fallback(payload, reason)
+func _on_backend_route_failed(reason: String, payload: Dictionary, context: Dictionary) -> void:
+	_apply_local_route_fallback(payload, reason, context)
 
-func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: String = "") -> void:
-	if not f1_search_stats:
-		return
+func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: String = "", context: Dictionary = {}) -> void:
 	var algo := str(result.get("algorithm", search_algo))
 	var w := float(result.get("weight", search_weight))
 	var nodes := int(result.get("nodes_expanded", 0))
@@ -1628,69 +1639,102 @@ func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: 
 	var found := bool(result.get("found", false))
 	var source := "FALLBACK LOCAL" if from_fallback else "MOTOR PYTHON"
 	var reason_txt := (" (%s)" % reason) if from_fallback and reason != "" else ""
+	var dest_txt := str(result.get("destination", ""))
+	if dest_txt == "":
+		var pth: Array = result.get("path", [])
+		if pth.size() > 0:
+			dest_txt = str(pth[pth.size() - 1])
+	var origin_txt := str(result.get("origin", ""))
+	var flight_txt := ""
+	var flight_id := str(context.get("flight_id", ""))
+	if flight_id != "":
+		flight_txt = " | Voo: %s" % flight_id
 	if from_fallback:
 		if found:
-			f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f) | Dist: %.1f | rota local" % [source, reason_txt, algo, w, dist]
+			if f1_search_stats:
+				f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f)%s | Dest: %s | Dist: %.1f | rota local" % [source, reason_txt, algo, w, flight_txt, dest_txt, dist]
 		else:
-			f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f) | Sem rota" % [source, reason_txt, algo, w]
+			if f1_search_stats:
+				f1_search_stats.text = "FONTE: %s%s | %s (w=%.1f)%s | Sem rota" % [source, reason_txt, algo, w, flight_txt]
 	else:
 		if found:
-			f1_search_stats.text = "FONTE: %s | %s (w=%.1f) | Nós: %d | Dist: %.1f | Custo: %.1f | %.2f ms" % [source, algo, w, nodes, dist, cost, tms]
+			if f1_search_stats:
+				f1_search_stats.text = "FONTE: %s | %s (w=%.1f) %s->%s%s | Nós: %d | Dist: %.1f | Custo: %.1f | %.2f ms" % [source, algo, w, origin_txt, dest_txt, flight_txt, nodes, dist, cost, tms]
 		else:
-			f1_search_stats.text = "FONTE: %s | %s (w=%.1f) | Sem rota (nós: %d, %.2f ms)" % [source, algo, w, nodes, tms]
+			if f1_search_stats:
+				f1_search_stats.text = "FONTE: %s | %s (w=%.1f) %s->%s%s | Sem rota (nós: %d, %.2f ms)" % [source, algo, w, origin_txt, dest_txt, flight_txt, nodes, tms]
 	var coords_raw: Variant = result.get("coordinates", [])
 	var pts: Array = RouteRequestBuilderScript.parse_coordinates(coords_raw)
-	if not pts.is_empty():
-		_draw_taxi_route(pts)
-		if _last_assigned_flight_id != "":
+	if found and not pts.is_empty():
+		_draw_taxi_route(pts, algo)
+		if str(context.get("purpose", "")) == "assignment" and flight_id != "":
 			for f in flights:
-				if f["id"] == _last_assigned_flight_id:
-					var y_off: float = float(f.get("y_off", 1.0))
-					var air_pts: Array = []
-					for p in pts:
-						air_pts.append(Vector3(p.x, y_off, p.z))
-					f["backend_taxi_pts"] = air_pts
-					if f["state"] == "taxi_in":
-						f["waypoints"] = air_pts
-						f["wp_idx"] = 0
-					break
+				if str(f.get("id", "")) != flight_id:
+					continue
+				var y_off: float = float(f.get("y_off", 1.0))
+				var taxi_pts: Array = []
+				for point in pts:
+					taxi_pts.append(Vector3(point.x, y_off, point.z))
+				f["backend_taxi_pts"] = taxi_pts
+				f["taxi_route_status"] = "ready"
+				if str(f.get("state", "")) == "route_wait":
+					f["state"] = "taxi_in"
+					f["waypoints"] = taxi_pts
+					f["wp_idx"] = 0
+				break
+	elif str(context.get("purpose", "")) == "assignment" and flight_id != "":
+		for f in flights:
+			if str(f.get("id", "")) == flight_id:
+				f["taxi_route_status"] = "failed"
+				if str(f.get("state", "")) == "route_wait":
+					status_label.text = "Python não encontrou rota para %s; avião aguarda na pista." % flight_id
+				break
 	if route_hud_label:
 		var algo_color := _get_algo_color(algo)
-		route_hud_label.add_theme_color_override("font_color", algo_color)
 		if from_fallback:
-			route_hud_label.text = "• Rota: %s (w=%.1f) | [Local]" % [algo, w]
+			route_hud_label.text = "Rota: %s (w=%.1f)%s | [Local]" % [algo, w, (" " + flight_id) if flight_id != "" else ""]
 		else:
-			route_hud_label.text = "• Rota: %s (w=%.1f) | %d nós | %.1fms [Python]" % [algo, w, nodes, tms]
+			route_hud_label.text = "Rota: %s (w=%.1f) -> %s%s | %d nós | %.1fms [Python]" % [algo, w, dest_txt, (" " + flight_id) if flight_id != "" else "", nodes, tms]
+		route_hud_label.add_theme_color_override("font_color", algo_color)
 	_route_preview_active = false
 
-
 func _request_taxi_route_for_assignment(flight: Dictionary, runway: String, gate: String) -> void:
-	# P1.7: pedido real ao backend no momento da autorização (fallback local já desenhado).
 	_last_assigned_flight_id = str(flight.get("id", ""))
 	_route_preview_active = true
 	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
 		flight, runway, gate, search_algo, search_weight, weather_mode, blocked_twy_segment, flights
 	)
-	if backend_client == null or not backend_client.request_taxi_route(payload):
-		if backend_client == null:
-			_apply_local_route_fallback(payload, "Backend não inicializado")
+	var context := {"purpose": "assignment", "flight_id": _last_assigned_flight_id}
+	flight["taxi_route_status"] = "pending"
+	if backend_client == null:
+		_apply_local_route_fallback(payload, "Backend não inicializado", context)
+	else:
+		backend_client.request_taxi_route(payload, context)
 
-func _apply_local_route_fallback(payload: Dictionary, reason: String) -> void:
-	var ctx := _current_route_context()
-	if ctx.is_empty():
-		f1_search_stats.text = "FONTE: FALLBACK LOCAL (%s) | %s (w=%.1f) | Backend indisponível" % [reason, search_algo, search_weight]
-		_route_preview_active = false
-		return
-	var runway := str(ctx.get("runway", "09L"))
-	var gate := str(ctx.get("gate", "G1"))
+func _apply_local_route_fallback(payload: Dictionary, reason: String, context: Dictionary = {}) -> void:
+	var flight: Dictionary = {}
+	var flight_id := str(context.get("flight_id", ""))
+	if flight_id != "":
+		for candidate in flights:
+			if str(candidate.get("id", "")) == flight_id:
+				flight = candidate
+				break
+	var origin := str(payload.get("origin", "R09_E"))
+	var destination := str(payload.get("destination", "G1"))
+	var runway := "27R" if origin.begins_with("R27") else "09L"
+	var gate := destination if destination in ["G1", "G2", "G3", "G4", "G5", "G6"] else "G1"
 	var gate_idx := int(gate.substr(1, 1)) - 1
 	var gx: float = GATE_X[gate_idx]
 	var rwy_z: float = RUNWAY_Z[runway]
-	var pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
+	var y_off := float(flight.get("y_off", 1.0))
+	var pts := _compute_taxi_waypoints(rwy_z, gx, y_off)
 	_draw_taxi_route(pts)
 	var dist := 0.0
 	for i in range(pts.size() - 1):
 		dist += pts[i].distance_to(pts[i + 1])
+	var coordinates: Array = []
+	for point in pts:
+		coordinates.append([point.x, point.z])
 	var fallback_result := {
 		"algorithm": search_algo,
 		"weight": search_weight,
@@ -1699,9 +1743,16 @@ func _apply_local_route_fallback(payload: Dictionary, reason: String) -> void:
 		"distance": dist,
 		"cost": dist,
 		"found": true,
-		"coordinates": [],
+		"coordinates": coordinates,
 	}
-	_apply_route_result_to_ui(fallback_result, true, reason)
+	if not flight.is_empty():
+		flight["backend_taxi_pts"] = pts
+		flight["taxi_route_status"] = "ready"
+		if str(flight.get("state", "")) == "route_wait":
+			flight["state"] = "taxi_in"
+			flight["waypoints"] = pts
+			flight["wp_idx"] = 0
+	_apply_route_result_to_ui(fallback_result, true, reason, context)
 
 func _on_why_decision_pressed() -> void:
 	_play_sfx(sfx_click)
@@ -1838,7 +1889,9 @@ func _start_level(lvl: int) -> void:
 	for id in aircraft_nodes:
 		aircraft_nodes[id].queue_free()
 	aircraft_nodes.clear()
+	_last_drawn_route_key = ""
 	for child in route_container.get_children():
+		route_container.remove_child(child)
 		child.queue_free()
 
 	var level_names := {1: "Manhã Calma", 2: "Hora de Ponta", 3: "Tempestade Nocturna", 4: "Gestão Adaptativa"}
@@ -2028,6 +2081,7 @@ func _refresh_flight_list() -> void:
 		"approaching": "Aprox.",
 		"landing_roll": "Pista",
 		"taxi_in": "Táxi",
+		"route_wait": "Aguarda rota",
 		"turnaround": "Portão",
 		"taxi_out": "Saída",
 		"takeoff": "Descol.",
@@ -2064,6 +2118,8 @@ func _get_flight_state_color(flight: Dictionary) -> Color:
 		return Color(1.0, 0.66, 0.24)
 	elif st == "taxi_in" or st == "turnaround" or st == "taxi_out":
 		return Color(0.32, 0.92, 0.78)
+	elif st == "route_wait":
+		return Color(1.0, 0.78, 0.30)
 	elif st == "takeoff":
 		return Color(0.45, 0.96, 0.56)
 	elif st == "completed":
@@ -2087,7 +2143,7 @@ func _update_selected_card() -> void:
 	if not card_title or not card_fuel_bar or not card_compat:
 		return
 	if selected_index < 0 or selected_index >= flights.size():
-		card_title.text = "Nenhum voo seleccionado"
+		card_title.text = "Nenhum voo selecionado"
 		card_fuel_bar.value = 0.0
 		card_compat.text = "Clique num avião no radar ou no 3D."
 		return
@@ -2235,10 +2291,11 @@ func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> voi
 	if aircraft_nodes.has(flight["id"]):
 		aircraft_nodes[flight["id"]].position = Vector3(-135.0, 28.0, rwy_z)
 
-	var preview_pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
-	_draw_taxi_route(preview_pts)
-	# P1.7: pede rota real ao backend (redesenha ao chegar; fallback local já desenhado)
-	_request_taxi_route_for_assignment(flight, runway, gate)
+	if backend_client == null:
+		var preview_pts := _compute_taxi_waypoints(rwy_z, gx, 0.14)
+		_draw_taxi_route(preview_pts)
+	else:
+		_request_taxi_route_for_assignment(flight, runway, gate)
 	_refresh_flight_list()
 	if tutorial_active and tutorial_step == 3:
 		_set_tutorial_step(4)
@@ -2312,6 +2369,9 @@ func _update_visual_flights(dt: float) -> void:
 				list_dirty = true
 			continue
 
+		if st == "route_wait":
+			continue
+
 		if st == "completed" or st == "diverted":
 			continue
 
@@ -2372,12 +2432,24 @@ func _advance_flight_phase(flight: Dictionary, pos: Vector3) -> bool:
 			flight["waypoints"] = [Vector3(45.0, y_off, rwy_z)]
 			flight["wp_idx"] = 0
 		"landing_roll":
-			flight["state"] = "taxi_in"
 			if flight.has("backend_taxi_pts") and flight["backend_taxi_pts"].size() > 0:
+				flight["state"] = "taxi_in"
 				flight["waypoints"] = flight["backend_taxi_pts"]
+				flight["wp_idx"] = 0
+			elif str(flight.get("taxi_route_status", "")) == "pending":
+				flight["state"] = "route_wait"
+				flight["waypoints"] = []
+				flight["wp_idx"] = 0
+				status_label.text = "%s aguarda a rota do motor Python." % flight["id"]
+			elif str(flight.get("taxi_route_status", "")) == "failed":
+				flight["state"] = "route_wait"
+				flight["waypoints"] = []
+				flight["wp_idx"] = 0
+				status_label.text = "Sem rota para %s; avião aguarda na pista." % flight["id"]
 			else:
+				flight["state"] = "taxi_in"
 				flight["waypoints"] = _compute_taxi_waypoints(rwy_z, gx, y_off)
-			flight["wp_idx"] = 0
+				flight["wp_idx"] = 0
 		"taxi_in":
 			flight["state"] = "turnaround"
 			flight["turnaround_timer"] = 5.0
@@ -2493,10 +2565,16 @@ func _get_algo_color(algo: String) -> Color:
 		return Color(1.0, 0.42, 0.30)
 	return Color(0.20, 0.95, 0.78)
 
-func _draw_taxi_route(pts: Array) -> void:
+func _draw_taxi_route(pts: Array, algorithm: String = "") -> void:
+	var route_algorithm := algorithm if algorithm != "" else search_algo
+	var key := route_algorithm + "|" + str(pts)
+	if key == _last_drawn_route_key and route_container.get_child_count() > 0:
+		return
+	_last_drawn_route_key = key
 	for child in route_container.get_children():
+		route_container.remove_child(child)
 		child.queue_free()
-	var col := _get_algo_color(search_algo)
+	var col := _get_algo_color(route_algorithm)
 	var mat := _material(col, true, 0.2, 1.8)
 	for i in range(pts.size()):
 		var node_dot := MeshInstance3D.new()
