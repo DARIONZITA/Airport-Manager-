@@ -14,6 +14,7 @@ Cada funcionalidade tem aqui um documento com o que faz, como correr e o que afe
 | P3.5 `/api/ml-metrics` no F1 | Feito | [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md) |
 | P3.6 `evaluate_agents.py` | Feito | [P3.6-P3.7-avaliacao.md](P3.6-P3.7-avaliacao.md) |
 | P3.7 Gráficos e registos de partidas | Feito | [P3.6-P3.7-avaliacao.md](P3.6-P3.7-avaliacao.md) |
+| Alterações em ficheiros da equipa | Feito | [ALTERACOES-FICHEIROS-DA-EQUIPA.md](ALTERACOES-FICHEIROS-DA-EQUIPA.md) |
 
 ## O que preciso dos outros
 

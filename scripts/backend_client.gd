@@ -28,6 +28,7 @@ var _ml_busy := false
 var _mirror_busy := false
 
 var _pending_route: Dictionary = {}
+var _route_queue: Array = []
 var _pending_schedule: Dictionary = {}
 var _pending_ml: Dictionary = {}
 var _pending_mirror: Dictionary = {}
@@ -56,11 +57,11 @@ func is_server_reachable_hint() -> bool:
 
 func request_taxi_route(payload: Dictionary, context: Dictionary = {}) -> bool:
 	if _route_busy:
-		var queued: Dictionary = _pending_route.get("queued", {})
-		var queued_context: Dictionary = queued.get("context", {})
-		if str(queued_context.get("purpose", "")) == "assignment" and str(context.get("purpose", "")) == "preview":
-			return true
-		_pending_route["queued"] = {"payload": payload, "context": context}
+		# Chegadas e saidas esperam todas pela sua vez; das pre-visualizacoes so interessa a ultima.
+		if str(context.get("purpose", "")) == "preview":
+			_route_queue = _route_queue.filter(
+				func(q): return str(q["context"].get("purpose", "")) != "preview")
+		_route_queue.append({"payload": payload, "context": context})
 		return true
 	var started := _start_post(_route_http, "/api/taxi-route", payload, "_route", context)
 	if started:
@@ -240,12 +241,11 @@ func _on_mirror_completed(result: int, response_code: int, _headers: PackedStrin
 
 
 func _drain_queue(slot: String) -> void:
-	# Se chegou um pedido novo enquanto um estava em curso, envia só o último.
+	# Rotas: envia todas por ordem. Restantes: só o último pedido que ficou à espera.
 	match slot:
 		"_route":
-			var q: Variant = _pending_route.get("queued", null)
-			_pending_route.erase("queued")
-			if q is Dictionary and q.get("payload") is Dictionary and q.get("context") is Dictionary:
+			while not _route_busy and not _route_queue.is_empty():
+				var q: Dictionary = _route_queue.pop_front()
 				request_taxi_route(q["payload"], q["context"])
 		"_schedule":
 			var q: Variant = _pending_schedule.get("queued", null)
