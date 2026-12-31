@@ -13,7 +13,10 @@ import time
 
 from ortools.sat.python import cp_model
 
-from engines.logic_engine import avaliar_regras
+from backend_ai.schemas import (WEATHER_WIND_KMH, Assignment, ScheduleRequest,
+                                ScheduleResponse)
+
+from .logic_engine import avaliar_regras, carregar_layout
 
 # Valores iguais aos de scripts/main.gd
 CONSUMO_POR_S = 0.32
@@ -31,7 +34,7 @@ def _d(segundos):
 
 
 def resolver(estado, layout, tempo_limite_s=TEMPO_LIMITE_S):
-    """Ponto de entrada de POST /api/schedule. Ver doc/paulo.kelvin para o formato."""
+    """Modelo CP-SAT. Usado pelos agentes e por solve_schedule()."""
     inicio = time.perf_counter()
     voos = estado.get("voos", [])
     restricoes = estado.get("restricoes", {})
@@ -47,7 +50,7 @@ def resolver(estado, layout, tempo_limite_s=TEMPO_LIMITE_S):
         layout, desactivadas)
 
     duracao_pista = _d(OCUPACAO_PISTA_S[regras["separacao_slots"]])
-    duracao_portao = _d(OCUPACAO_PORTAO_S)
+    duracao_portao = _d(estado.get("duracao_portao_s", OCUPACAO_PORTAO_S))
     pistas_livres = estado.get("pistas_livres_em_s", {})
     portoes_livres = estado.get("portoes_livres_em_s", {})
 
@@ -147,8 +150,58 @@ def resolver(estado, layout, tempo_limite_s=TEMPO_LIMITE_S):
 
     return {
         "status": status,
+        "objective": solver.objective_value if atribuicoes else None,
         "assignments": atribuicoes,
         "conflicts": desviados,
         "regras": regras,
         "solve_ms": round((time.perf_counter() - inicio) * 1000, 1),
     }
+
+
+def solve_schedule(request: ScheduleRequest) -> ScheduleResponse:
+    """Chamada por POST /api/schedule (main.py)."""
+    layout = carregar_layout()
+    tempestade = request.weather == 3
+    vento = request.wind_kmh if request.wind_kmh is not None else WEATHER_WIND_KMH[request.weather]
+    clima = {"vento_kmh": vento,
+             "chuva": request.rain or ("forte" if tempestade else "nenhuma")}
+    if request.visibility_m is not None:
+        clima["visibilidade_m"] = request.visibility_m
+
+    # Pistas e portões fora do pedido (ou interditados) saem dos domínios
+    layout["runways"] = [p for p in layout["runways"]
+                         if p["id"] in request.available_runways
+                         and p["id"] not in request.blocked_runways]
+    layout["gates"] = [g for g in layout["gates"] if g["id"] in request.available_gates]
+
+    voos = [{"id": f.id, "classe": f.classe, "prioridade": f.prioridade,
+             "combustivel": f.combustivel_min} for f in request.flights
+            if f.estado == "radar"]
+    ocupados = request.occupied_gates if request.enforce_separation else []
+    plano = resolver({
+        "voos": voos, "clima": clima,
+        "portoes_livres_em_s": {g: request.gate_duration_s for g in ocupados},
+        "duracao_portao_s": request.gate_duration_s,
+        "restricoes": {"separacao": request.enforce_separation,
+                       "classe": request.enforce_class},
+        "regras_desactivadas": [] if request.enforce_r1 else ["R1"],
+    }, layout, request.timeout_s)
+
+    eta = {f.id: f.eta for f in request.flights}
+    prioridades = {v["id"]: plano["regras"]["prioridades"].get(v["id"], v["prioridade"])
+                   for v in voos}
+    atribuicoes = []
+    for a in plano["assignments"]:
+        slot = int(a["inicio_s"] // request.slot_duration_s)
+        atribuicoes.append(Assignment(
+            voo=a["voo"], pista=a["pista"], portao=a["portao"], slot=slot,
+            atraso_slots=max(0, int(slot - eta[a["voo"]])),
+            prioridade=prioridades[a["voo"]]))
+    status = plano["status"]
+    return ScheduleResponse(
+        assignments=atribuicoes,
+        status=status if status in ("OPTIMAL", "FEASIBLE") else "INFEASIBLE",
+        conflicts=[f"{c['voo']}: {c['motivo']}" for c in plano["conflicts"]],
+        solve_ms=plano["solve_ms"],
+        objective_value=plano["objective"],
+    )

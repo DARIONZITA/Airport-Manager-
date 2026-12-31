@@ -4,11 +4,11 @@ import unittest
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BACKEND))
+sys.path.insert(0, str(BACKEND.parent))
 
-from engines import csp_engine
-from engines.agents_engine import AgenteA, AgenteB, rota_taxi
-from engines.mirror_sim import Simulacao, carregar_layout, cenario
+from backend_ai.engines import csp_engine
+from backend_ai.engines.agents_engine import AgenteA, AgenteB, rota_taxi
+from backend_ai.engines.mirror_sim import Simulacao, carregar_layout, cenario
 
 LAYOUT = carregar_layout()
 TEMPESTADE = {"vento_kmh": 52, "chuva": "forte"}
@@ -64,7 +64,7 @@ class TestCSP(unittest.TestCase):
 
 class TestAgentes(unittest.TestCase):
     def test_rota_evita_aresta_bloqueada(self):
-        rota = rota_taxi(LAYOUT, "RWY-09L", "G1", bloqueadas=[("A_G3", "A_G4")])
+        rota = rota_taxi("RWY-09L", "G1", bloqueadas=[("A_G3", "A_G4")])
         self.assertEqual((rota[0], rota[-1]), ("R09_E", "G1"))
         self.assertNotIn(("A_G4", "A_G3"), list(zip(rota, rota[1:])))
 
@@ -80,26 +80,44 @@ class TestAgentes(unittest.TestCase):
         self.assertEqual((sim.desviados, sim.concluidos, sim.falhou), (0, 7, False))
 
 
-class TestEndpoints(unittest.TestCase):
-    def test_endpoints(self):
-        try:
-            from fastapi import FastAPI
-            from fastapi.testclient import TestClient
-            from routes_p2 import router
-        except (ImportError, RuntimeError) as erro:
-            self.skipTest(str(erro))
-        app = FastAPI()
-        app.include_router(router)
-        c = TestClient(app)
-        self.assertEqual(c.post("/api/evaluate-rules", json={"clima": TEMPESTADE}).json()
-                         ["pistas_interditadas"], ["RWY-27R"])
-        self.assertIn(c.post("/api/schedule", json={"voos": [voo("A")]}).json()["status"],
-                      ("OPTIMAL", "FEASIBLE"))
-        self.assertEqual(c.post("/api/schedule", json={"voos": [{}]}).status_code, 422)
-        c.post("/api/mirror/reset", json={"voos": cenario(1), "demo": True})
-        r = c.post("/api/mirror/step", json={"dt": 5}).json()
-        self.assertEqual(set(r), {"A", "B"})
-        self.assertGreater(r["A"]["score"], 0)
+class TestServidor(unittest.TestCase):
+    """Os três endpoints da Pessoa 2 através do main.py da Pessoa 1."""
+
+    @classmethod
+    def setUpClass(cls):
+        from fastapi.testclient import TestClient
+        from backend_ai.main import app
+        cls.c = TestClient(app)
+
+    def post(self, rota, dados):
+        r = self.c.post(rota, json=dados)
+        self.assertEqual(r.status_code, 200, r.text)
+        return r.json()
+
+    def test_regras(self):
+        r = self.post("/api/evaluate-rules", {"weather_mode": 3, "flights": [
+            {"id": "A1", "class": "L", "fuel": 12, "priority": "Regular", "y_off": 2}]})
+        self.assertEqual(r["blocked_runways"], ["RWY-27R"])
+        self.assertEqual(r["runway_separation"], 3)
+        self.assertEqual(r["priority_overrides"], {"A1": "CRITICA"})
+        self.assertTrue({"R1", "R2", "R3", "R4"} <= set(r["triggered_rules"]))
+
+    def test_escalonamento(self):
+        voos = [{"id": f"V{i}", "class": "M", "fuel": 25} for i in range(3)]
+        r = self.post("/api/schedule", {"flights": voos, "weather_mode": 3})
+        self.assertIn(r["status"], ("OPTIMAL", "FEASIBLE"))
+        self.assertEqual({a["pista"] for a in r["assignments"]}, {"RWY-09L"})
+        self.assertEqual(len({a["portao"] for a in r["assignments"]}), 3)
+
+    def test_duelo(self):
+        voos = [{"id": v["id"], "class": v["classe"], "priority": v["prioridade"],
+                 "fuel": v["combustivel"]} for v in cenario(2)]
+        self.post("/api/mirror/step", {"tick": 0, "seed": 1, "new_flights": voos, "level": 2})
+        for tick in range(5, 61, 5):
+            r = self.post("/api/mirror/step", {"tick": tick, "seed": 1, "level": 2})
+        self.assertEqual(r["ai_score"], r["agente_a"]["score"])
+        self.assertGreater(r["agente_a"]["score"], r["agente_b"]["score"])
+        self.assertGreater(r["agente_a"]["atraso_medio"], 0)
 
 
 if __name__ == "__main__":

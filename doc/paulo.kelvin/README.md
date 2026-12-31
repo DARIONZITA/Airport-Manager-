@@ -8,7 +8,7 @@ CSP, agentes lógicos, agentes inteligentes e duelo espelhado.
 | P2.5 e P2.6 Regras R1-R6 e prova | `backend_ai/engines/logic_engine.py` | Python feito |
 | P2.7 Agentes A e B | `backend_ai/engines/agents_engine.py` | Python feito |
 | P2.8 Duelo espelhado | `backend_ai/engines/mirror_sim.py` | Python feito |
-| Endpoints | `backend_ai/routes_p2.py` | Feito, falta o `main.py` |
+| Endpoints | `main.py` chama os meus motores | Feito |
 | Ligação ao jogo (botões do F1, placar) | `scripts/main.gd` | Por fazer, depois do cliente HTTP |
 
 ## Instalar e testar (PowerShell, na raiz)
@@ -16,7 +16,7 @@ CSP, agentes lógicos, agentes inteligentes e duelo espelhado.
 ```powershell
 backend_ai/.venv/Scripts/python -m pip install -r backend_ai/requirements-ml.txt -r backend_ai/requirements-p2.txt
 backend_ai/.venv/Scripts/python -m unittest discover -s backend_ai/tests -v
-cd backend_ai; .venv/Scripts/python -m engines.mirror_sim; cd ..
+backend_ai/.venv/Scripts/python -m backend_ai.engines.mirror_sim
 ```
 
 ## Como funciona (para a defesa)
@@ -28,19 +28,21 @@ cd backend_ai; .venv/Scripts/python -m engines.mirror_sim; cd ..
 - **Agente A:** regras, risco de ML, CSP e A*. **Agente B:** fila de chegada, primeiro lugar livre e BFS.
 - **ML no Agente A:** um voo de risco Alto ganha mais 1 de peso no objectivo do CSP.
 
-## Formato de `POST /api/schedule`
+## Ligação ao servidor
 
-```json
-{"voos": [{"id": "TP150", "classe": "L", "prioridade": "VIP", "combustivel": 14}],
- "pistas_livres_em_s": {"RWY-09L": 0, "RWY-27R": 3.2},
- "portoes_livres_em_s": {"G1": 12},
- "clima": {"vento_kmh": 52, "chuva": "forte"},
- "restricoes": {"separacao": true, "classe": true},
- "regras_desactivadas": []}
+O `main.py` chama `logic_engine.evaluate_rules`, `csp_engine.solve_schedule` e `mirror_sim.step`,
+com os formatos de `backend_ai/schemas.py`.
+
+No `/api/mirror/step`, `tick` é o número de segundos de jogo desde o início do nível.
+`tick = 0` reinicia o duelo e leva os voos em `new_flights`.
+
+## Para a Pessoa 3 (comparações do P3.6)
+
+```python
+from backend_ai.engines.mirror_sim import cenario, duelo
+resultado = duelo(cenario(nivel=2, seed=1))   # {"A": {...}, "B": {...}}
+# chaves: score, concluidos, desviados, atraso_medio, seguranca
 ```
-
-`POST /api/mirror/reset` recebe `{voos, clima, demo}` e `POST /api/mirror/step` recebe `{dt, clima}`.
-As pistas chamam-se `RWY-09L` e `RWY-27R` (no `main.gd` são `09L` e `27R`: converter).
 
 ## Resultados do duelo (mesmos voos para os dois)
 
@@ -55,14 +57,6 @@ As pistas chamam-se `RWY-09L` e `RWY-27R` (no `main.gd` são `09L` e `27R`: conv
 ## Problemas a decidir em grupo
 
 - No jogo actual os voos aparecem todos ao mesmo tempo e o Modo Demonstração perde nos níveis 2, 3 e 4.
-  Chegadas espaçadas resolvem, mas então A e B empatam. Falta afinar o intervalo (ou o combustível)
-  para que o jogo seja possível e o A continue melhor que o B.
-- A rota de `agents_engine.py` é provisória até haver o `search_engine.py` (Pessoa 1).
+  Chegadas espaçadas resolvem, mas então A e B empatam. Falta afinar o intervalo ou o combustível.
+- O `main.gd` ainda não chama `/api/schedule`, `/api/evaluate-rules` nem `/api/mirror/step`.
 - O duelo do Python é uma aproximação: cada voo conclui 21 s depois de autorizado.
-
-## Pessoa 1: ligar ao servidor
-
-```python
-from routes_p2 import router as router_p2
-app.include_router(router_p2)
-```

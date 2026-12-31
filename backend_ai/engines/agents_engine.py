@@ -4,38 +4,21 @@ Os dois percebem o mesmo estado e agem sobre o mesmo aeroporto:
 - Agente A (optimizado): regras -> ML -> CSP -> A*.
 - Agente B (guloso): primeiro voo da fila, primeira pista e portão livres, BFS.
 """
-import networkx as nx
+from backend_ai.schemas import TaxiRouteRequest
 
-from engines import csp_engine
-from engines.logic_engine import avaliar_regras
+from . import csp_engine
+from .logic_engine import avaliar_regras
+from .search_engine import compute_taxi_route
 
 SAIDA_DA_PISTA = {"RWY-09L": "R09_E", "RWY-27R": "R27_E"}
 
 
-def construir_grafo(layout, bloqueadas=()):
-    dados = layout["taxiway_graph"]
-    grafo = nx.Graph()
-    for a, b in dados["edges"]:
-        (ax, az), (bx, bz) = dados["nodes"][a], dados["nodes"][b]
-        grafo.add_edge(a, b, weight=((ax - bx) ** 2 + (az - bz) ** 2) ** 0.5)
-    grafo.remove_edges_from([tuple(e) for e in bloqueadas])
-    return grafo
-
-
-def rota_taxi(layout, pista, portao, algoritmo="astar", bloqueadas=()):
-    """Caminho no solo. Provisório: pode ser trocado pelo search_engine da Pessoa 1."""
-    grafo = construir_grafo(layout, bloqueadas)
-    origem = SAIDA_DA_PISTA[pista]
-    nos = layout["taxiway_graph"]["nodes"]
-    try:
-        if algoritmo == "bfs":
-            return nx.shortest_path(grafo, origem, portao)
-        return nx.astar_path(
-            grafo, origem, portao,
-            heuristic=lambda a, b: ((nos[a][0] - nos[b][0]) ** 2 +
-                                    (nos[a][1] - nos[b][1]) ** 2) ** 0.5)
-    except (nx.NetworkXNoPath, nx.NodeNotFound):
-        return []
+def rota_taxi(pista, portao, algoritmo="A*", bloqueadas=()):
+    """Caminho no solo, calculado pelo search_engine da Pessoa 1."""
+    rota = compute_taxi_route(TaxiRouteRequest(
+        origin=SAIDA_DA_PISTA[pista], destination=portao, algorithm=algoritmo,
+        blocked_edges=[list(a) for a in bloqueadas]))
+    return rota.path
 
 
 class AgenteA:
@@ -75,7 +58,7 @@ class AgenteA:
             return None
         escolha = agora[0]
         voo = next(v for v in estado["voos"] if v["id"] == escolha["voo"])
-        rota = rota_taxi(self.layout, escolha["pista"], escolha["portao"],
+        rota = rota_taxi(escolha["pista"], escolha["portao"],
                          bloqueadas=estado.get("arestas_bloqueadas", []))
         porque = [
             f"Voo {voo['id']} [{voo['classe']}], {voo.get('prioridade', 'Regular')}, "
@@ -112,7 +95,7 @@ class AgenteB:
                        and estado.get("portoes_livres_em_s", {}).get(g["id"], 0) <= 0), None)
         if not pista or not portao:
             return None
-        rota = rota_taxi(self.layout, pista, portao, "bfs",
+        rota = rota_taxi(pista, portao, "BFS",
                          estado.get("arestas_bloqueadas", []))
         return {"voo": voo["id"], "pista": pista, "portao": portao, "inicio_s": 0.0,
                 "rota": rota,

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BACKEND))
-from engines.logic_engine import avaliar_regras
+sys.path.insert(0, str(BACKEND.parent))
+from backend_ai.engines.logic_engine import avaliar_regras
 
 LAYOUT = json.loads((BACKEND.parent / "shared" / "airport_layout.json").read_text(encoding="utf-8"))
 

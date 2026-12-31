@@ -1,25 +1,21 @@
 """Aeroporto espelhado sem gráficos (P2.8): IA rival e Modo Demonstração.
 
 Aplica as mesmas regras de tempo e pontuação de scripts/main.gd.
-Correr um duelo no terminal (dentro de backend_ai):  python -m engines.mirror_sim
+Correr um duelo no terminal (na raiz):  python -m backend_ai.engines.mirror_sim
 """
-import json
 import random
-from pathlib import Path
 
-from engines.agents_engine import AgenteA, AgenteB
-from engines.csp_engine import (CONSUMO_POR_S, OCUPACAO_PISTA_S,
-                                OCUPACAO_PORTAO_S)
-from engines.logic_engine import avaliar_regras
+from backend_ai.schemas import (WEATHER_WIND_KMH, MirrorAgentState,
+                                MirrorAircraftSnapshot, MirrorStepRequest,
+                                MirrorStepResponse)
+
+from .agents_engine import AgenteA, AgenteB
+from .csp_engine import CONSUMO_POR_S, OCUPACAO_PISTA_S, OCUPACAO_PORTAO_S
+from .logic_engine import avaliar_regras, carregar_layout
 
 INTERVALO_DECISAO_S = 1.8   # igual ao demo_timer do jogo
 TEMPO_ATE_CONCLUIR_S = 21.0 # aterrar + táxi + portão + descolar
 PASSO_S = 0.1
-
-
-def carregar_layout():
-    caminho = Path(__file__).resolve().parents[2] / "shared" / "airport_layout.json"
-    return json.loads(caminho.read_text(encoding="utf-8"))
 
 
 class Simulacao:
@@ -37,6 +33,7 @@ class Simulacao:
         self.seguranca = 100
         self.concluidos = self.desviados = 0
         self.log = []
+        self.esperas = []                      # segundos no radar até ser autorizado
         self.terminado = False
         self.falhou = False
 
@@ -102,14 +99,40 @@ class Simulacao:
         self.radar.remove(voo)
         self.pistas[accao["pista"]] = OCUPACAO_PISTA_S[slots]
         self.portoes[accao["portao"]] = OCUPACAO_PORTAO_S
-        self.em_operacao.append([voo, TEMPO_ATE_CONCLUIR_S])
+        self.em_operacao.append([voo, TEMPO_ATE_CONCLUIR_S, accao["pista"], accao["portao"]])
+        self.esperas.append(self.tempo - voo.get("entrou_s", 0.0))
         self.score += 100
         self.log.append(f"{self.tempo:5.1f}s {voo['id']} -> {accao['pista']} / {accao['portao']}")
+
+    def atraso_medio_min(self):
+        """Espera média no radar, em minutos do jogo (1 s = 0,5 min)."""
+        if not self.esperas:
+            return 0.0
+        return round(sum(self.esperas) / len(self.esperas) * 0.5, 2)
+
+    def estado_api(self):
+        posicao = {g["id"]: g["position"] for g in self.layout["gates"]}
+        avioes = [MirrorAircraftSnapshot(
+            id=v["id"], classe=v["classe"], estado="radar", x=-125.0, z=0.0,
+            combustivel_min=round(max(0.0, v["combustivel"]), 1)) for v in self.radar]
+        avioes += [MirrorAircraftSnapshot(
+            id=v["id"], classe=v["classe"], estado="em_operacao",
+            x=posicao[portao][0], z=posicao[portao][2], runway=pista, gate=portao,
+            combustivel_min=round(v["combustivel"], 1))
+            for v, _, pista, portao in self.em_operacao]
+        return MirrorAgentState(
+            score=self.score, atraso_medio=self.atraso_medio_min(),
+            seguranca=self.seguranca, conflitos=0,  # os agentes nunca violam regras
+            avioes_no_radar=len(self.radar),
+            portoes_ocupados=[g for g, t in self.portoes.items() if t > 0],
+            pistas_ocupadas=[p for p, t in self.pistas.items() if t > 0],
+            avioes=avioes)
 
     def snapshot(self):
         return {"agente": self.agente.nome, "tempo_s": round(self.tempo, 1),
                 "score": self.score, "seguranca": self.seguranca,
                 "concluidos": self.concluidos, "desviados": self.desviados,
+                "atraso_medio": self.atraso_medio_min(),
                 "em_espera": len(self.radar), "terminado": self.terminado,
                 "falhou": self.falhou, "log": self.log[-5:]}
 
@@ -143,6 +166,55 @@ def duelo(voos, clima=None, layout=None, ml=None, limite_s=400):
             sim.avancar(1.0)
         resultados[agente.nome] = sim.snapshot()
     return resultados
+
+
+_duelos = {}   # seed -> {"tick", "nivel", "A", "B"}
+
+
+def step(request: MirrorStepRequest) -> MirrorStepResponse:
+    """Chamada por POST /api/mirror/step. `tick` = segundos de jogo desde o início do nível."""
+    duelo_actual = _duelos.get(request.seed)
+    if (duelo_actual is None or request.tick == 0 or request.tick < duelo_actual["tick"]
+            or request.level != duelo_actual["nivel"]):
+        layout = carregar_layout()
+        try:
+            from .ml_engine import MLEngine
+            ml = MLEngine()
+        except (ImportError, OSError):
+            ml = None
+        duelo_actual = {"tick": 0, "nivel": request.level,
+                        "A": Simulacao(layout, AgenteA(layout, ml), []),
+                        "B": Simulacao(layout, AgenteB(layout), [])}
+        _duelos[request.seed] = duelo_actual
+
+    tempestade = request.weather == 3 or bool(request.storm_active)
+    vento = request.wind_kmh
+    if vento is None:
+        vento = WEATHER_WIND_KMH[3 if tempestade else request.weather]
+    decorrido = min(request.tick - duelo_actual["tick"], 30)
+    duelo_actual["tick"] = request.tick
+
+    registo = []
+    for nome in ("A", "B"):
+        sim = duelo_actual[nome]
+        sim.clima = {"vento_kmh": vento, "chuva": "forte" if tempestade else "nenhuma"}
+        for f in request.new_flights:
+            sim.radar.append({"id": f.id, "classe": f.classe, "prioridade": f.prioridade,
+                              "combustivel": f.combustivel_min, "entrou_s": sim.tempo})
+        if request.new_flights:
+            sim.terminado = sim.falhou
+        antes = len(sim.log)
+        if decorrido and (sim.radar or sim.em_operacao):
+            sim.avancar(decorrido)
+        registo += [f"{nome}: {linha}" for linha in sim.log[antes:]]
+
+    a, b = duelo_actual["A"].estado_api(), duelo_actual["B"].estado_api()
+    rival = b if request.demo_mode else a
+    etiqueta = "Agente B" if request.demo_mode else "IA Rival"
+    return MirrorStepResponse(
+        tick=request.tick, seed=request.seed, ai_score=rival.score,
+        ai_score_label=f"{etiqueta}: {rival.score}", agente_a=a, agente_b=b,
+        decisions_log=registo)
 
 
 if __name__ == "__main__":

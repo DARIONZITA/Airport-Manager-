@@ -5,10 +5,15 @@ são variáveis. O motor aplica as regras até não surgir nenhum facto novo e
 guarda, para cada facto derivado, a regra e as premissas que o produziram
 (é isso que responde ao botão "Porquê esta decisão?").
 
-Só usa a biblioteca padrão do Python.
+O motor só usa a biblioteca padrão; `evaluate_rules` liga-o ao servidor.
 """
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
+
+from backend_ai.schemas import (WEATHER_WIND_KMH, EvaluateRulesRequest,
+                                EvaluateRulesResponse)
 
 # Limiares (alterar aqui durante a defesa)
 VENTO_MAX_KMH = 45
@@ -65,6 +70,11 @@ REGRAS = (
           ("reorganizar", "?voo"),
           lambda b: b["?a"] > ATRASO_MAX_MIN),
 )
+
+
+def carregar_layout():
+    caminho = Path(__file__).resolve().parents[2] / "shared" / "airport_layout.json"
+    return json.loads(caminho.read_text(encoding="utf-8"))
 
 
 def _unificar(padrao, facto, ligacoes):
@@ -178,3 +188,58 @@ def avaliar_regras(estado, layout, desactivadas=()):
         "regras_disparadas": sorted({base[f][0].nome for f in derivados}),
         "prova": ["\n".join(explicar(base, f)) for f in derivados],
     }
+
+
+def evaluate_rules(request: EvaluateRulesRequest) -> EvaluateRulesResponse:
+    """Chamada por POST /api/evaluate-rules (main.py)."""
+    tempestade = request.weather == 3 or bool(request.storm_active)
+    vento = request.wind_kmh
+    if tempestade and "wind_kmh" not in request.model_fields_set:
+        vento = WEATHER_WIND_KMH[3]
+
+    voos, ocupados = [], list(request.occupied_gates)
+    for f in request.flights:
+        atraso = request.ml_delays.get(f.id, f.atraso_ml)
+        if atraso is None and request.use_ml:
+            from .ml_engine import MLEngine
+            atraso = MLEngine().prever_atraso({
+                "hora_dia": 12, "classe_aeronave": f.classe,
+                "codigo_clima": 3 if tempestade else request.weather,
+                "vento_kmh": min(vento, 90), "ocupacao_pistas": 0,
+                "ocupacao_portoes": min(len(ocupados), 6),
+                "atraso_voo_anterior": 0})["atraso_estimado_min"]
+        voo = {"id": f.id, "classe": f.classe, "combustivel_min": f.combustivel_min,
+               "portao": f.gate}
+        if atraso is not None:
+            voo["atraso_ml_min"] = atraso
+        if f.gate and f.gate_occupied:
+            ocupados.append(f.gate)
+        voos.append(voo)
+
+    chuva = request.rain or ("forte" if tempestade else "nenhuma")
+    visibilidade = 10000 if request.visibility_m is None else request.visibility_m
+    desactivadas = set() if request.enforce_r1 else {"R1"}
+    r = avaliar_regras(
+        {"clima": {"vento_kmh": vento, "chuva": chuva, "visibilidade_m": visibilidade},
+         "voos": voos, "portoes_ocupados": ocupados,
+         "segmentos": request.segment_occupancy},
+        carregar_layout(), desactivadas)
+
+    # R2a/R2b/R1v são passos internos: para o jogo contam como R2 e R1
+    nomes = {"R2a": "R2", "R2b": "R2", "R1v": "R1"}
+    disparadas = sorted({nomes.get(n, n) for n in r["regras_disparadas"]})
+    interditadas = list(dict.fromkeys(request.blocked_runways + r["pistas_interditadas"]))
+    return EvaluateRulesResponse(
+        facts={"vento_kmh": vento, "chuva": chuva, "visibilidade_m": visibilidade,
+               "pistas_interditadas": interditadas, "separacao_slots": r["separacao_slots"]},
+        triggered_rules=disparadas,
+        blocked_runways=interditadas,
+        runway_separation=r["separacao_slots"],
+        penalized_edges=r["penalizacoes"],
+        priority_overrides=r["prioridades"],
+        flight_blocked_runways=r["pistas_proibidas"],
+        trigger_csp_reorganization=bool(r["reorganizar"]),
+        flights_to_reorganize=r["reorganizar"],
+        proof_chain=r["prova"],
+        explanation="\n\n".join(r["prova"]) or "Nenhuma regra disparada: operação normal.",
+    )
