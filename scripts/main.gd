@@ -34,6 +34,13 @@ var level_elapsed_min: float = 0.0
 var last_flight_delay_min: float = 0.0
 var total_delay_min: float = 0.0
 var adapted_params: Dictionary = {}
+var level_start_score: int = 0
+var ml_metrics_loaded: bool = false
+
+# Segundos entre chegadas (a 1x), afinados com backend_ai/training/evaluate_agents.py:
+# difíceis, mas possíveis de ganhar.
+const INTERVALO_CHEGADAS_S: Dictionary = {1: 8.0, 2: 3.0, 3: 6.0, 4: 4.0}
+const INTERVALO_MIN_TEMPESTADE_S: float = 7.0  # nível 4 adaptado, com uma só pista
 
 var runway_times: Dictionary = {"09L": 0.0, "27R": 0.0}
 var gate_times: Dictionary = {"G1": 0.0, "G2": 0.0, "G3": 0.0, "G4": 0.0, "G5": 0.0, "G6": 0.0}
@@ -241,6 +248,7 @@ func _process(delta: float) -> void:
 		ai_mirror_timer = fmod(ai_mirror_timer, 1.8)
 		_request_mirror_step()
 
+	_process_arrivals()
 	_update_visual_flights(dt)
 	_update_vehicles(dt)
 	_update_gate_markers()
@@ -1793,6 +1801,9 @@ func _toggle_defense_panel() -> void:
 	_play_sfx(sfx_click)
 	if defense_panel:
 		defense_panel.visible = not defense_panel.visible
+		# O servidor pode ter arrancado depois do jogo: volta a pedir as métricas.
+		if defense_panel.visible and not ml_metrics_loaded and backend_client != null:
+			backend_client.request_ml_get("/api/ml-metrics")
 
 func _toggle_radar_panel() -> void:
 	_play_sfx(sfx_click)
@@ -1918,6 +1929,7 @@ func _start_level(lvl: int) -> void:
 	diverted_count = 0
 	conflicts_count = 0
 	level_elapsed_min = 0.0
+	level_start_score = score
 	last_flight_delay_min = 0.0
 	total_delay_min = 0.0
 	for r in runway_times:
@@ -1945,7 +1957,7 @@ func _start_level(lvl: int) -> void:
 	_seed_flights_for_level(lvl)
 	_request_mirror_step()
 	_spawn_taxiway_obstacles(lvl)
-	_spawn_radar_aircraft()
+	_process_arrivals()
 	_refresh_flight_list()
 	_play_sfx(sfx_bong)
 
@@ -1985,13 +1997,17 @@ func _seed_flights_for_level(lvl: int) -> void:
 	var count := 7 if lvl == 1 else (11 if lvl == 2 else (14 if lvl == 3 else 16))
 	var fuel_min := 16.0 if lvl == 1 else 10.0
 	var fuel_max := 26.0 if lvl == 1 else 17.5
+	var interval_s := float(INTERVALO_CHEGADAS_S.get(lvl, 6.0))
 	if lvl == 4 and not adapted_params.is_empty():
 		count = int(adapted_params.get("voos_turno", count))
 		var avg_fuel := float(adapted_params.get("combustivel_inicial", 14.0))
 		fuel_min = maxf(8.0, avg_fuel - 3.5)
 		fuel_max = avg_fuel + 3.5
-		if rng.randf() < float(adapted_params.get("probabilidade_tempestade", 0.25)):
+		interval_s = float(adapted_params.get("intervalo_chegadas_s", interval_s))
+		# randf() global: com a seed fixa do nível o sorteio daria sempre o mesmo.
+		if randf() < float(adapted_params.get("probabilidade_tempestade", 0.25)):
 			weather_mode = 3
+			interval_s = maxf(interval_s, INTERVALO_MIN_TEMPESTADE_S)
 			_apply_weather_visuals()
 	var classes := ["S", "M"] if lvl == 1 else ["S", "S", "M", "L", "L", "M"]
 	var prefixes := ["TP", "AZ", "LX", "IB", "AF", "LH"]
@@ -2010,17 +2026,26 @@ func _seed_flights_for_level(lvl: int) -> void:
 		flights.append({
 			"id": "%s%d" % [prefixes[i % prefixes.size()], 100 + lvl * 50 + i * 7],
 			"class": cls,
-			"eta": i * 2 + 1,
+			"eta": i * interval_s * 0.5,  # minutos do jogo (1 s = 0,5 min)
+			"chega_em_s": i * interval_s,
 			"fuel": fuel,
+			"fuel_inicial": fuel,
 			"priority": prio,
-			"state": "radar",
+			"state": "scheduled",
 			"risk": 0.75 if prio == "Emergência" else rng.randf_range(0.18, 0.52)
 		})
 
-func _spawn_radar_aircraft() -> void:
+## Põe no radar os voos cuja hora prevista (eta) já chegou.
+func _process_arrivals() -> void:
+	var arrived := false
 	for i in range(flights.size()):
 		var flight: Dictionary = flights[i]
+		if flight["state"] != "scheduled" or level_elapsed_min < float(flight["eta"]):
+			continue
+		arrived = true
+		flight["state"] = "radar"
 		_spawn_aircraft(flight)
+		_request_predict_delay(flight)
 		if aircraft_nodes.has(flight["id"]):
 			var node: Node3D = aircraft_nodes[flight["id"]]
 			var angle: float = float(i) * (TAU / float(maxi(1, flights.size())))
@@ -2028,6 +2053,8 @@ func _spawn_radar_aircraft() -> void:
 			flight["orbit_radius"] = 62.0 + (i % 2) * 14.0
 			flight["orbit_y"] = 24.0 + float(i % 4) * 2.5
 			node.position = Vector3(cos(angle) * flight["orbit_radius"], flight["orbit_y"], sin(angle) * flight["orbit_radius"] * 0.55)
+	if arrived:
+		_refresh_flight_list()
 
 func _spawn_aircraft(flight: Dictionary) -> void:
 	if aircraft_nodes.has(flight["id"]):
@@ -2113,6 +2140,7 @@ func _refresh_flight_list() -> void:
 	var prev_sel := selected_index
 	flight_list.clear()
 	var state_map := {
+		"scheduled": "Previsto",
 		"radar": "Radar",
 		"approaching": "Aprox.",
 		"landing_roll": "Pista",
@@ -2128,6 +2156,8 @@ func _refresh_flight_list() -> void:
 		var flight: Dictionary = flights[i]
 		var st_key: String = str(flight["state"])
 		var st: String = state_map.get(st_key, st_key)
+		if st_key == "scheduled":
+			st = "em %ds" % maxi(0, int(ceilf((float(flight["eta"]) - level_elapsed_min) * 2.0)))
 		var fuel_str := "%dm" % maxi(0, int(ceilf(float(flight["fuel"]))))
 		var prio_tag := "!" if flight["priority"] == "Emergência" else ("*" if flight["priority"] == "VIP" else "")
 		var row_color := _get_flight_state_color(flight)
@@ -2160,6 +2190,8 @@ func _update_ai_score_label() -> void:
 
 func _get_flight_state_color(flight: Dictionary) -> Color:
 	var st: String = str(flight["state"])
+	if st == "scheduled":
+		return Color(0.55, 0.62, 0.70)
 	if st == "radar":
 		if flight["priority"] == "Emergência":
 			return Color(1.0, 0.34, 0.34)
@@ -2203,6 +2235,8 @@ func _update_selected_card() -> void:
 	var fuel_val := maxf(0.0, float(f["fuel"]))
 	var risk_str := "Risco Alto" if float(f["risk"]) >= 0.65 else ("Risco Médio" if float(f["risk"]) >= 0.30 else "Risco Baixo")
 	if f.has("atraso_ml"):
+		var risco_ml := str(f.get("risco_ml", ""))
+		risk_str = "Risco Médio" if risco_ml == "Medio" else "Risco " + risco_ml
 		card_title.text = "%s [%s] • %s • %s (~%.1fm)" % [f["id"], f["class"], f["priority"], risk_str, float(f["atraso_ml"])]
 	else:
 		card_title.text = "%s [%s] • %s • %s" % [f["id"], f["class"], f["priority"], risk_str]
@@ -2275,6 +2309,10 @@ func _auto_assign_next_flight() -> void:
 	_try_assign_flight(flight, rwy, chosen_gate)
 
 func _try_assign_flight(flight: Dictionary, runway: String, gate: String) -> void:
+	if flight["state"] == "scheduled":
+		_play_sfx(sfx_error)
+		status_label.text = "%s ainda não chegou ao radar." % flight["id"]
+		return
 	if flight["state"] != "radar":
 		_play_sfx(sfx_error)
 		status_label.text = "%s já está em operação." % flight["id"]
@@ -2837,8 +2875,9 @@ func _show_level_result(victory: bool) -> void:
 	result_body.text = "Pontuação: %d  |  Segurança: %d%%  |  Pontualidade: %.0f%%\nPontuais: %d  |  Atrasados: %d  |  Desviados: %d\nConflitos: %d  |  Atraso total: %.1f min" % [
 		score, safety, punctuality * 100.0, on_time_count, delayed_count, diverted_count, conflicts_count, total_delay_min
 	]
-	if victory and backend_client != null:
-		var score_delta := score - ai_mirror_agent_a_score
+	if backend_client != null:  # também nas derrotas: é quem mais precisa de adaptação
+		# O placar da IA recomeça em cada nível; o do jogador acumula.
+		var score_delta := score - level_start_score - ai_mirror_agent_a_score
 		if demo_mode:
 			score_delta = ai_mirror_agent_a_score - ai_mirror_agent_b_score
 		backend_client.request_ml("/api/adapt-difficulty", {
@@ -2886,7 +2925,8 @@ func _request_mirror_step() -> void:
 				"id": str(flight.get("id", "")),
 				"class": str(flight.get("class", "S")),
 				"priority": str(flight.get("priority", "Regular")),
-				"fuel": float(flight.get("fuel", 20.0))
+				"fuel": float(flight.get("fuel_inicial", 20.0)),
+				"chega_em_s": float(flight.get("chega_em_s", 0.0))
 			})
 	var wind := 52.0 if storm_active else (24.0 if weather_mode == 1 else (14.0 if weather_mode == 2 else 18.0))
 	var payload := {
@@ -2905,6 +2945,7 @@ func _request_mirror_step() -> void:
 
 func _on_backend_ml_ready(endpoint: String, result: Dictionary) -> void:
 	if endpoint == "/api/ml-metrics":
+		ml_metrics_loaded = true
 		if f1_ml_label:
 			var clf: Dictionary = result.get("classificacao", {})
 			var reg: Dictionary = result.get("regressao", {})
@@ -2918,7 +2959,7 @@ func _on_backend_ml_ready(endpoint: String, result: Dictionary) -> void:
 				"Estado: Ligado ao backend Python!"
 			) % [
 				float(clf.get("accuracy", 0.0)) * 100.0,
-				float(clf.get("f1_macro", clf.get("f1", 0.0))) * 100.0,
+				float(clf.get("f1_score", 0.0)) * 100.0,
 				float(reg.get("mae", 0.0)),
 				float(reg.get("r2", 0.0)),
 				int(dados.get("total", 0)),
@@ -2964,7 +3005,7 @@ func _on_backend_mirror_failed(reason: String, payload: Dictionary) -> void:
 
 func _on_backend_ml_failed(endpoint: String, reason: String, _payload: Dictionary) -> void:
 	if endpoint == "/api/ml-metrics" and f1_ml_label:
-		f1_ml_label.text += "\n(Backend offline: %s)" % reason
+		f1_ml_label.text = "Servidor de IA desligado (%s).\nArranca-o e volta a abrir este painel com F1." % reason
 
 func _on_result_button_pressed() -> void:
 	_play_sfx(sfx_click)

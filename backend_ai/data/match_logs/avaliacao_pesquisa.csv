@@ -1,0 +1,529 @@
+origem,destino,bloqueio,variante,encontrou,nos,custo,excesso_pct,ms
+R09_E,G1,nenhum,BFS,True,25,109.5,0.0,0.0347
+R09_E,G1,nenhum,DFS,True,21,109.5,0.0,0.0256
+R09_E,G1,nenhum,Dijkstra,True,23,109.5,0.0,0.0482
+R09_E,G1,nenhum,Greedy,True,7,109.5,0.0,0.0146
+R09_E,G1,nenhum,A*,True,19,109.5,0.0,0.0412
+R09_E,G1,nenhum,A* w=0.0,True,23,109.5,0.0,0.0438
+R09_E,G1,nenhum,A* w=0.5,True,21,109.5,0.0,0.0759
+R09_E,G1,nenhum,A* w=1.0,True,19,109.5,0.0,0.0775
+R09_E,G1,nenhum,A* w=1.5,True,7,109.5,0.0,0.0253
+R09_E,G1,nenhum,A* w=2.0,True,7,109.5,0.0,0.0221
+R09_E,G1,nenhum,A* w=3.0,True,7,109.5,0.0,0.0219
+R09_E,G1,center,BFS,True,23,109.5,0.0,0.0143
+R09_E,G1,center,DFS,True,17,128.5,17.3516,0.0151
+R09_E,G1,center,Dijkstra,True,21,109.5,0.0,0.0337
+R09_E,G1,center,Greedy,True,7,109.5,0.0,0.0202
+R09_E,G1,center,A*,True,15,109.5,0.0,0.0547
+R09_E,G1,center,A* w=0.0,True,21,109.5,0.0,0.0792
+R09_E,G1,center,A* w=0.5,True,18,109.5,0.0,0.041
+R09_E,G1,center,A* w=1.0,True,15,109.5,0.0,0.0432
+R09_E,G1,center,A* w=1.5,True,7,109.5,0.0,0.0226
+R09_E,G1,center,A* w=2.0,True,7,109.5,0.0,0.0215
+R09_E,G1,center,A* w=3.0,True,7,109.5,0.0,0.0215
+R09_E,G1,east,BFS,True,25,109.5,0.0,0.0142
+R09_E,G1,east,DFS,True,17,109.5,0.0,0.0144
+R09_E,G1,east,Dijkstra,True,23,109.5,0.0,0.0335
+R09_E,G1,east,Greedy,True,7,109.5,0.0,0.0173
+R09_E,G1,east,A*,True,15,109.5,0.0,0.1206
+R09_E,G1,east,A* w=0.0,True,23,109.5,0.0,0.1082
+R09_E,G1,east,A* w=0.5,True,20,109.5,0.0,0.1287
+R09_E,G1,east,A* w=1.0,True,15,109.5,0.0,0.092
+R09_E,G1,east,A* w=1.5,True,7,109.5,0.0,0.0479
+R09_E,G1,east,A* w=2.0,True,7,109.5,0.0,0.0232
+R09_E,G1,east,A* w=3.0,True,7,109.5,0.0,0.0225
+R09_E,G1,west,BFS,True,25,109.5,0.0,0.0141
+R09_E,G1,west,DFS,True,12,109.5,0.0,0.0122
+R09_E,G1,west,Dijkstra,True,23,109.5,0.0,0.0351
+R09_E,G1,west,Greedy,True,7,109.5,0.0,0.0146
+R09_E,G1,west,A*,True,19,109.5,0.0,0.0432
+R09_E,G1,west,A* w=0.0,True,23,109.5,0.0,0.0458
+R09_E,G1,west,A* w=0.5,True,21,109.5,0.0,0.0445
+R09_E,G1,west,A* w=1.0,True,19,109.5,0.0,0.0435
+R09_E,G1,west,A* w=1.5,True,7,109.5,0.0,0.0217
+R09_E,G1,west,A* w=2.0,True,7,109.5,0.0,0.0218
+R09_E,G1,west,A* w=3.0,True,7,109.5,0.0,0.0218
+R09_E,G2,nenhum,BFS,True,26,109.5,12.3077,0.0145
+R09_E,G2,nenhum,DFS,True,22,97.5,0.0,0.0167
+R09_E,G2,nenhum,Dijkstra,True,22,97.5,0.0,0.0329
+R09_E,G2,nenhum,Greedy,True,7,109.5,12.3077,0.0156
+R09_E,G2,nenhum,A*,True,15,97.5,0.0,0.0348
+R09_E,G2,nenhum,A* w=0.0,True,22,97.5,0.0,0.0479
+R09_E,G2,nenhum,A* w=0.5,True,18,97.5,0.0,0.0429
+R09_E,G2,nenhum,A* w=1.0,True,15,97.5,0.0,0.0319
+R09_E,G2,nenhum,A* w=1.5,True,9,97.5,0.0,0.0245
+R09_E,G2,nenhum,A* w=2.0,True,9,97.5,0.0,0.0248
+R09_E,G2,nenhum,A* w=3.0,True,7,109.5,12.3077,0.0224
+R09_E,G2,center,BFS,True,25,109.5,0.0,0.0143
+R09_E,G2,center,DFS,True,21,128.5,17.3516,0.0165
+R09_E,G2,center,Dijkstra,True,22,109.5,0.0,0.0333
+R09_E,G2,center,Greedy,True,7,109.5,0.0,0.0154
+R09_E,G2,center,A*,True,16,109.5,0.0,0.0384
+R09_E,G2,center,A* w=0.0,True,22,109.5,0.0,0.0468
+R09_E,G2,center,A* w=0.5,True,18,109.5,0.0,0.0401
+R09_E,G2,center,A* w=1.0,True,16,109.5,0.0,0.0362
+R09_E,G2,center,A* w=1.5,True,10,109.5,0.0,0.0269
+R09_E,G2,center,A* w=2.0,True,10,109.5,0.0,0.0271
+R09_E,G2,center,A* w=3.0,True,7,109.5,0.0,0.0228
+R09_E,G2,east,BFS,True,26,109.5,12.3077,0.0142
+R09_E,G2,east,DFS,True,18,97.5,0.0,0.0132
+R09_E,G2,east,Dijkstra,True,22,97.5,0.0,0.0317
+R09_E,G2,east,Greedy,True,7,109.5,12.3077,0.0145
+R09_E,G2,east,A*,True,11,97.5,0.0,0.0263
+R09_E,G2,east,A* w=0.0,True,22,97.5,0.0,0.0662
+R09_E,G2,east,A* w=0.5,True,17,97.5,0.0,0.0661
+R09_E,G2,east,A* w=1.0,True,11,97.5,0.0,0.0463
+R09_E,G2,east,A* w=1.5,True,9,97.5,0.0,0.0443
+R09_E,G2,east,A* w=2.0,True,9,97.5,0.0,0.0251
+R09_E,G2,east,A* w=3.0,True,7,109.5,12.3077,0.0232
+R09_E,G2,west,BFS,True,26,109.5,12.3077,0.0149
+R09_E,G2,west,DFS,True,22,97.5,0.0,0.0173
+R09_E,G2,west,Dijkstra,True,22,97.5,0.0,0.0374
+R09_E,G2,west,Greedy,True,7,109.5,12.3077,0.0223
+R09_E,G2,west,A*,True,15,97.5,0.0,0.035
+R09_E,G2,west,A* w=0.0,True,22,97.5,0.0,0.0752
+R09_E,G2,west,A* w=0.5,True,18,97.5,0.0,0.0723
+R09_E,G2,west,A* w=1.0,True,15,97.5,0.0,0.0702
+R09_E,G2,west,A* w=1.5,True,9,97.5,0.0,0.0453
+R09_E,G2,west,A* w=2.0,True,9,97.5,0.0,0.0464
+R09_E,G2,west,A* w=3.0,True,7,109.5,12.3077,0.0286
+R09_E,G3,nenhum,BFS,True,24,85.5,0.0,0.0169
+R09_E,G3,nenhum,DFS,True,23,85.5,0.0,0.0207
+R09_E,G3,nenhum,Dijkstra,True,18,85.5,0.0,0.0338
+R09_E,G3,nenhum,Greedy,True,8,85.5,0.0,0.0178
+R09_E,G3,nenhum,A*,True,13,85.5,0.0,0.0356
+R09_E,G3,nenhum,A* w=0.0,True,18,85.5,0.0,0.0463
+R09_E,G3,nenhum,A* w=0.5,True,15,85.5,0.0,0.0363
+R09_E,G3,nenhum,A* w=1.0,True,13,85.5,0.0,0.0347
+R09_E,G3,nenhum,A* w=1.5,True,8,85.5,0.0,0.0567
+R09_E,G3,nenhum,A* w=2.0,True,8,85.5,0.0,0.0592
+R09_E,G3,nenhum,A* w=3.0,True,8,85.5,0.0,0.0372
+R09_E,G3,center,BFS,True,27,121.5,0.0,0.0245
+R09_E,G3,center,DFS,True,20,140.5,15.6379,0.0272
+R09_E,G3,center,Dijkstra,True,23,121.5,0.0,0.0573
+R09_E,G3,center,Greedy,True,14,121.5,0.0,0.0374
+R09_E,G3,center,A*,True,19,121.5,0.0,0.0709
+R09_E,G3,center,A* w=0.0,True,23,121.5,0.0,0.0806
+R09_E,G3,center,A* w=0.5,True,23,121.5,0.0,0.0791
+R09_E,G3,center,A* w=1.0,True,19,121.5,0.0,0.079
+R09_E,G3,center,A* w=1.5,True,18,121.5,0.0,0.075
+R09_E,G3,center,A* w=2.0,True,18,121.5,0.0,0.0736
+R09_E,G3,center,A* w=3.0,True,14,121.5,0.0,0.0348
+R09_E,G3,east,BFS,True,23,85.5,0.0,0.0143
+R09_E,G3,east,DFS,True,19,85.5,0.0,0.0139
+R09_E,G3,east,Dijkstra,True,17,85.5,0.0,0.027
+R09_E,G3,east,Greedy,True,8,85.5,0.0,0.0157
+R09_E,G3,east,A*,True,9,85.5,0.0,0.0249
+R09_E,G3,east,A* w=0.0,True,17,85.5,0.0,0.04
+R09_E,G3,east,A* w=0.5,True,13,85.5,0.0,0.0313
+R09_E,G3,east,A* w=1.0,True,9,85.5,0.0,0.0439
+R09_E,G3,east,A* w=1.5,True,8,85.5,0.0,0.0438
+R09_E,G3,east,A* w=2.0,True,8,85.5,0.0,0.0403
+R09_E,G3,east,A* w=3.0,True,8,85.5,0.0,0.0389
+R09_E,G3,west,BFS,True,24,85.5,0.0,0.0236
+R09_E,G3,west,DFS,True,23,85.5,0.0,0.028
+R09_E,G3,west,Dijkstra,True,18,85.5,0.0,0.0491
+R09_E,G3,west,Greedy,True,8,85.5,0.0,0.0169
+R09_E,G3,west,A*,True,13,85.5,0.0,0.0361
+R09_E,G3,west,A* w=0.0,True,18,85.5,0.0,0.0447
+R09_E,G3,west,A* w=0.5,True,15,85.5,0.0,0.0359
+R09_E,G3,west,A* w=1.0,True,13,85.5,0.0,0.056
+R09_E,G3,west,A* w=1.5,True,8,85.5,0.0,0.0393
+R09_E,G3,west,A* w=2.0,True,8,85.5,0.0,0.0392
+R09_E,G3,west,A* w=3.0,True,8,85.5,0.0,0.0395
+R09_E,G4,nenhum,BFS,True,19,73.5,0.0,0.021
+R09_E,G4,nenhum,DFS,True,24,73.5,0.0,0.0285
+R09_E,G4,nenhum,Dijkstra,True,14,73.5,0.0,0.037
+R09_E,G4,nenhum,Greedy,True,6,73.5,0.0,0.0215
+R09_E,G4,nenhum,A*,True,11,73.5,0.0,0.0454
+R09_E,G4,nenhum,A* w=0.0,True,14,73.5,0.0,0.0529
+R09_E,G4,nenhum,A* w=0.5,True,12,73.5,0.0,0.0455
+R09_E,G4,nenhum,A* w=1.0,True,11,73.5,0.0,0.0459
+R09_E,G4,nenhum,A* w=1.5,True,6,73.5,0.0,0.0306
+R09_E,G4,nenhum,A* w=2.0,True,6,73.5,0.0,0.0323
+R09_E,G4,nenhum,A* w=3.0,True,6,73.5,0.0,0.0326
+R09_E,G4,center,BFS,True,18,73.5,0.0,0.0193
+R09_E,G4,center,DFS,True,8,73.5,0.0,0.0141
+R09_E,G4,center,Dijkstra,True,13,73.5,0.0,0.0363
+R09_E,G4,center,Greedy,True,6,73.5,0.0,0.0225
+R09_E,G4,center,A*,True,11,73.5,0.0,0.0483
+R09_E,G4,center,A* w=0.0,True,13,73.5,0.0,0.0499
+R09_E,G4,center,A* w=0.5,True,12,73.5,0.0,0.0478
+R09_E,G4,center,A* w=1.0,True,11,73.5,0.0,0.0513
+R09_E,G4,center,A* w=1.5,True,6,73.5,0.0,0.033
+R09_E,G4,center,A* w=2.0,True,6,73.5,0.0,0.0322
+R09_E,G4,center,A* w=3.0,True,6,73.5,0.0,0.0371
+R09_E,G4,east,BFS,True,16,73.5,0.0,0.02
+R09_E,G4,east,DFS,True,20,73.5,0.0,0.0274
+R09_E,G4,east,Dijkstra,True,12,73.5,0.0,0.0389
+R09_E,G4,east,Greedy,True,6,73.5,0.0,0.0228
+R09_E,G4,east,A*,True,7,73.5,0.0,0.0342
+R09_E,G4,east,A* w=0.0,True,12,73.5,0.0,0.0553
+R09_E,G4,east,A* w=0.5,True,9,73.5,0.0,0.0427
+R09_E,G4,east,A* w=1.0,True,7,73.5,0.0,0.0362
+R09_E,G4,east,A* w=1.5,True,6,73.5,0.0,0.0483
+R09_E,G4,east,A* w=2.0,True,6,73.5,0.0,0.0467
+R09_E,G4,east,A* w=3.0,True,6,73.5,0.0,0.0342
+R09_E,G4,west,BFS,True,19,73.5,0.0,0.0205
+R09_E,G4,west,DFS,True,24,73.5,0.0,0.0286
+R09_E,G4,west,Dijkstra,True,14,73.5,0.0,0.0402
+R09_E,G4,west,Greedy,True,6,73.5,0.0,0.0224
+R09_E,G4,west,A*,True,11,73.5,0.0,0.0476
+R09_E,G4,west,A* w=0.0,True,14,73.5,0.0,0.0534
+R09_E,G4,west,A* w=0.5,True,12,73.5,0.0,0.0457
+R09_E,G4,west,A* w=1.0,True,11,73.5,0.0,0.0467
+R09_E,G4,west,A* w=1.5,True,6,73.5,0.0,0.0319
+R09_E,G4,west,A* w=2.0,True,6,73.5,0.0,0.0333
+R09_E,G4,west,A* w=3.0,True,6,73.5,0.0,0.0322
+R09_E,G5,nenhum,BFS,True,17,61.5,0.0,0.0129
+R09_E,G5,nenhum,DFS,True,25,61.5,0.0,0.0191
+R09_E,G5,nenhum,Dijkstra,True,12,61.5,0.0,0.0218
+R09_E,G5,nenhum,Greedy,True,6,73.5,19.5122,0.0138
+R09_E,G5,nenhum,A*,True,7,61.5,0.0,0.0193
+R09_E,G5,nenhum,A* w=0.0,True,12,61.5,0.0,0.0429
+R09_E,G5,nenhum,A* w=0.5,True,9,61.5,0.0,0.0328
+R09_E,G5,nenhum,A* w=1.0,True,7,61.5,0.0,0.0271
+R09_E,G5,nenhum,A* w=1.5,True,7,61.5,0.0,0.0274
+R09_E,G5,nenhum,A* w=2.0,True,7,61.5,0.0,0.0284
+R09_E,G5,nenhum,A* w=3.0,True,7,61.5,0.0,0.0285
+R09_E,G5,center,BFS,True,17,61.5,0.0,0.018
+R09_E,G5,center,DFS,True,25,61.5,0.0,0.0276
+R09_E,G5,center,Dijkstra,True,12,61.5,0.0,0.0335
+R09_E,G5,center,Greedy,True,6,73.5,19.5122,0.0224
+R09_E,G5,center,A*,True,7,61.5,0.0,0.0307
+R09_E,G5,center,A* w=0.0,True,12,61.5,0.0,0.0488
+R09_E,G5,center,A* w=0.5,True,9,61.5,0.0,0.038
+R09_E,G5,center,A* w=1.0,True,7,61.5,0.0,0.0309
+R09_E,G5,center,A* w=1.5,True,7,61.5,0.0,0.0301
+R09_E,G5,center,A* w=2.0,True,7,61.5,0.0,0.0302
+R09_E,G5,center,A* w=3.0,True,7,61.5,0.0,0.0316
+R09_E,G5,east,BFS,True,18,73.5,0.0,0.0203
+R09_E,G5,east,DFS,True,24,73.5,0.0,0.0273
+R09_E,G5,east,Dijkstra,True,13,73.5,0.0,0.0361
+R09_E,G5,east,Greedy,True,6,73.5,0.0,0.0223
+R09_E,G5,east,A*,True,7,73.5,0.0,0.0351
+R09_E,G5,east,A* w=0.0,True,13,73.5,0.0,0.0545
+R09_E,G5,east,A* w=0.5,True,9,73.5,0.0,0.0406
+R09_E,G5,east,A* w=1.0,True,7,73.5,0.0,0.0345
+R09_E,G5,east,A* w=1.5,True,7,73.5,0.0,0.0346
+R09_E,G5,east,A* w=2.0,True,7,73.5,0.0,0.0352
+R09_E,G5,east,A* w=3.0,True,7,73.5,0.0,0.0359
+R09_E,G5,west,BFS,True,17,61.5,0.0,0.0196
+R09_E,G5,west,DFS,True,25,61.5,0.0,0.0285
+R09_E,G5,west,Dijkstra,True,12,61.5,0.0,0.0349
+R09_E,G5,west,Greedy,True,6,73.5,19.5122,0.0224
+R09_E,G5,west,A*,True,7,61.5,0.0,0.0305
+R09_E,G5,west,A* w=0.0,True,12,61.5,0.0,0.0491
+R09_E,G5,west,A* w=0.5,True,9,61.5,0.0,0.0375
+R09_E,G5,west,A* w=1.0,True,7,61.5,0.0,0.0332
+R09_E,G5,west,A* w=1.5,True,7,61.5,0.0,0.0312
+R09_E,G5,west,A* w=2.0,True,7,61.5,0.0,0.0307
+R09_E,G5,west,A* w=3.0,True,7,61.5,0.0,0.0299
+R09_E,G6,nenhum,BFS,True,11,49.5,0.0,0.0136
+R09_E,G6,nenhum,DFS,True,26,49.5,0.0,0.028
+R09_E,G6,nenhum,Dijkstra,True,8,49.5,0.0,0.0243
+R09_E,G6,nenhum,Greedy,True,5,49.5,0.0,0.0165
+R09_E,G6,nenhum,A*,True,5,49.5,0.0,0.0224
+R09_E,G6,nenhum,A* w=0.0,True,8,49.5,0.0,0.0334
+R09_E,G6,nenhum,A* w=0.5,True,5,49.5,0.0,0.0233
+R09_E,G6,nenhum,A* w=1.0,True,5,49.5,0.0,0.0229
+R09_E,G6,nenhum,A* w=1.5,True,5,49.5,0.0,0.0237
+R09_E,G6,nenhum,A* w=2.0,True,5,49.5,0.0,0.0234
+R09_E,G6,nenhum,A* w=3.0,True,5,49.5,0.0,0.023
+R09_E,G6,center,BFS,True,11,49.5,0.0,0.0137
+R09_E,G6,center,DFS,True,26,49.5,0.0,0.0288
+R09_E,G6,center,Dijkstra,True,8,49.5,0.0,0.0233
+R09_E,G6,center,Greedy,True,5,49.5,0.0,0.0164
+R09_E,G6,center,A*,True,5,49.5,0.0,0.0227
+R09_E,G6,center,A* w=0.0,True,8,49.5,0.0,0.0343
+R09_E,G6,center,A* w=0.5,True,5,49.5,0.0,0.0222
+R09_E,G6,center,A* w=1.0,True,5,49.5,0.0,0.0224
+R09_E,G6,center,A* w=1.5,True,5,49.5,0.0,0.0226
+R09_E,G6,center,A* w=2.0,True,5,49.5,0.0,0.0221
+R09_E,G6,center,A* w=3.0,True,5,49.5,0.0,0.0222
+R09_E,G6,east,BFS,True,24,85.5,0.0,0.0243
+R09_E,G6,east,DFS,True,23,85.5,0.0,0.0281
+R09_E,G6,east,Dijkstra,True,18,85.5,0.0,0.0302
+R09_E,G6,east,Greedy,True,9,85.5,0.0,0.0166
+R09_E,G6,east,A*,True,10,85.5,0.0,0.0241
+R09_E,G6,east,A* w=0.0,True,18,85.5,0.0,0.0413
+R09_E,G6,east,A* w=0.5,True,13,85.5,0.0,0.0313
+R09_E,G6,east,A* w=1.0,True,10,85.5,0.0,0.0411
+R09_E,G6,east,A* w=1.5,True,9,85.5,0.0,0.0377
+R09_E,G6,east,A* w=2.0,True,9,85.5,0.0,0.0239
+R09_E,G6,east,A* w=3.0,True,9,85.5,0.0,0.0239
+R09_E,G6,west,BFS,True,11,49.5,0.0,0.0083
+R09_E,G6,west,DFS,True,26,49.5,0.0,0.0257
+R09_E,G6,west,Dijkstra,True,8,49.5,0.0,0.0218
+R09_E,G6,west,Greedy,True,5,49.5,0.0,0.0098
+R09_E,G6,west,A*,True,5,49.5,0.0,0.0144
+R09_E,G6,west,A* w=0.0,True,8,49.5,0.0,0.0238
+R09_E,G6,west,A* w=0.5,True,5,49.5,0.0,0.0139
+R09_E,G6,west,A* w=1.0,True,5,49.5,0.0,0.0216
+R09_E,G6,west,A* w=1.5,True,5,49.5,0.0,0.0147
+R09_E,G6,west,A* w=2.0,True,5,49.5,0.0,0.015
+R09_E,G6,west,A* w=3.0,True,5,49.5,0.0,0.0148
+R27_E,G1,nenhum,BFS,True,25,133.5,0.0,0.0239
+R27_E,G1,nenhum,DFS,True,22,133.5,0.0,0.0197
+R27_E,G1,nenhum,Dijkstra,True,23,133.5,0.0,0.0366
+R27_E,G1,nenhum,Greedy,True,8,133.5,0.0,0.0179
+R27_E,G1,nenhum,A*,True,20,133.5,0.0,0.0751
+R27_E,G1,nenhum,A* w=0.0,True,23,133.5,0.0,0.051
+R27_E,G1,nenhum,A* w=0.5,True,21,133.5,0.0,0.0477
+R27_E,G1,nenhum,A* w=1.0,True,20,133.5,0.0,0.0491
+R27_E,G1,nenhum,A* w=1.5,True,8,133.5,0.0,0.0236
+R27_E,G1,nenhum,A* w=2.0,True,8,133.5,0.0,0.0238
+R27_E,G1,nenhum,A* w=3.0,True,8,133.5,0.0,0.0238
+R27_E,G1,center,BFS,True,23,133.5,0.0,0.0142
+R27_E,G1,center,DFS,True,18,152.5,14.2322,0.0151
+R27_E,G1,center,Dijkstra,True,21,133.5,0.0,0.0308
+R27_E,G1,center,Greedy,True,8,133.5,0.0,0.0156
+R27_E,G1,center,A*,True,16,133.5,0.0,0.0367
+R27_E,G1,center,A* w=0.0,True,21,133.5,0.0,0.0433
+R27_E,G1,center,A* w=0.5,True,18,133.5,0.0,0.0403
+R27_E,G1,center,A* w=1.0,True,16,133.5,0.0,0.0372
+R27_E,G1,center,A* w=1.5,True,8,133.5,0.0,0.0277
+R27_E,G1,center,A* w=2.0,True,8,133.5,0.0,0.0232
+R27_E,G1,center,A* w=3.0,True,8,133.5,0.0,0.0232
+R27_E,G1,east,BFS,True,25,133.5,0.0,0.0144
+R27_E,G1,east,DFS,True,18,133.5,0.0,0.0147
+R27_E,G1,east,Dijkstra,True,23,133.5,0.0,0.0325
+R27_E,G1,east,Greedy,True,8,133.5,0.0,0.0155
+R27_E,G1,east,A*,True,16,133.5,0.0,0.0359
+R27_E,G1,east,A* w=0.0,True,23,133.5,0.0,0.0438
+R27_E,G1,east,A* w=0.5,True,20,133.5,0.0,0.0412
+R27_E,G1,east,A* w=1.0,True,16,133.5,0.0,0.0352
+R27_E,G1,east,A* w=1.5,True,8,133.5,0.0,0.0227
+R27_E,G1,east,A* w=2.0,True,8,133.5,0.0,0.0233
+R27_E,G1,east,A* w=3.0,True,8,133.5,0.0,0.0229
+R27_E,G1,west,BFS,True,25,133.5,0.0,0.0144
+R27_E,G1,west,DFS,True,13,133.5,0.0,0.0157
+R27_E,G1,west,Dijkstra,True,23,133.5,0.0,0.0336
+R27_E,G1,west,Greedy,True,8,133.5,0.0,0.0151
+R27_E,G1,west,A*,True,20,133.5,0.0,0.0446
+R27_E,G1,west,A* w=0.0,True,23,133.5,0.0,0.0471
+R27_E,G1,west,A* w=0.5,True,21,133.5,0.0,0.0441
+R27_E,G1,west,A* w=1.0,True,20,133.5,0.0,0.0433
+R27_E,G1,west,A* w=1.5,True,8,133.5,0.0,0.0221
+R27_E,G1,west,A* w=2.0,True,8,133.5,0.0,0.0224
+R27_E,G1,west,A* w=3.0,True,8,133.5,0.0,0.022
+R27_E,G2,nenhum,BFS,True,26,133.5,9.8765,0.0149
+R27_E,G2,nenhum,DFS,True,23,121.5,0.0,0.0176
+R27_E,G2,nenhum,Dijkstra,True,22,121.5,0.0,0.0339
+R27_E,G2,nenhum,Greedy,True,8,133.5,9.8765,0.0155
+R27_E,G2,nenhum,A*,True,16,121.5,0.0,0.0341
+R27_E,G2,nenhum,A* w=0.0,True,22,121.5,0.0,0.0437
+R27_E,G2,nenhum,A* w=0.5,True,18,121.5,0.0,0.0401
+R27_E,G2,nenhum,A* w=1.0,True,16,121.5,0.0,0.0353
+R27_E,G2,nenhum,A* w=1.5,True,10,121.5,0.0,0.0261
+R27_E,G2,nenhum,A* w=2.0,True,10,121.5,0.0,0.0253
+R27_E,G2,nenhum,A* w=3.0,True,8,133.5,9.8765,0.0225
+R27_E,G2,center,BFS,True,25,133.5,0.0,0.0148
+R27_E,G2,center,DFS,True,22,152.5,14.2322,0.0173
+R27_E,G2,center,Dijkstra,True,22,133.5,0.0,0.0318
+R27_E,G2,center,Greedy,True,8,133.5,0.0,0.0154
+R27_E,G2,center,A*,True,17,133.5,0.0,0.0363
+R27_E,G2,center,A* w=0.0,True,22,133.5,0.0,0.042
+R27_E,G2,center,A* w=0.5,True,18,133.5,0.0,0.0386
+R27_E,G2,center,A* w=1.0,True,17,133.5,0.0,0.0369
+R27_E,G2,center,A* w=1.5,True,11,133.5,0.0,0.0272
+R27_E,G2,center,A* w=2.0,True,11,133.5,0.0,0.0272
+R27_E,G2,center,A* w=3.0,True,8,133.5,0.0,0.0226
+R27_E,G2,east,BFS,True,26,133.5,9.8765,0.0147
+R27_E,G2,east,DFS,True,19,121.5,0.0,0.014
+R27_E,G2,east,Dijkstra,True,22,121.5,0.0,0.0331
+R27_E,G2,east,Greedy,True,8,133.5,9.8765,0.0157
+R27_E,G2,east,A*,True,12,121.5,0.0,0.0266
+R27_E,G2,east,A* w=0.0,True,22,121.5,0.0,0.0426
+R27_E,G2,east,A* w=0.5,True,17,121.5,0.0,0.0377
+R27_E,G2,east,A* w=1.0,True,12,121.5,0.0,0.0277
+R27_E,G2,east,A* w=1.5,True,10,121.5,0.0,0.0261
+R27_E,G2,east,A* w=2.0,True,10,121.5,0.0,0.0252
+R27_E,G2,east,A* w=3.0,True,8,133.5,9.8765,0.0232
+R27_E,G2,west,BFS,True,26,133.5,9.8765,0.0153
+R27_E,G2,west,DFS,True,23,121.5,0.0,0.0174
+R27_E,G2,west,Dijkstra,True,22,121.5,0.0,0.0319
+R27_E,G2,west,Greedy,True,8,133.5,9.8765,0.0157
+R27_E,G2,west,A*,True,16,121.5,0.0,0.0338
+R27_E,G2,west,A* w=0.0,True,22,121.5,0.0,0.044
+R27_E,G2,west,A* w=0.5,True,18,121.5,0.0,0.0409
+R27_E,G2,west,A* w=1.0,True,16,121.5,0.0,0.0354
+R27_E,G2,west,A* w=1.5,True,10,121.5,0.0,0.0255
+R27_E,G2,west,A* w=2.0,True,10,121.5,0.0,0.0261
+R27_E,G2,west,A* w=3.0,True,8,133.5,9.8765,0.0234
+R27_E,G3,nenhum,BFS,True,24,109.5,0.0,0.014
+R27_E,G3,nenhum,DFS,True,24,109.5,0.0,0.0176
+R27_E,G3,nenhum,Dijkstra,True,18,109.5,0.0,0.028
+R27_E,G3,nenhum,Greedy,True,9,109.5,0.0,0.0154
+R27_E,G3,nenhum,A*,True,14,109.5,0.0,0.0311
+R27_E,G3,nenhum,A* w=0.0,True,18,109.5,0.0,0.0394
+R27_E,G3,nenhum,A* w=0.5,True,15,109.5,0.0,0.0327
+R27_E,G3,nenhum,A* w=1.0,True,14,109.5,0.0,0.029
+R27_E,G3,nenhum,A* w=1.5,True,9,109.5,0.0,0.0218
+R27_E,G3,nenhum,A* w=2.0,True,9,109.5,0.0,0.0224
+R27_E,G3,nenhum,A* w=3.0,True,9,109.5,0.0,0.0222
+R27_E,G3,center,BFS,True,27,145.5,0.0,0.0159
+R27_E,G3,center,DFS,True,21,164.5,13.0584,0.0173
+R27_E,G3,center,Dijkstra,True,23,145.5,0.0,0.0325
+R27_E,G3,center,Greedy,True,15,145.5,0.0,0.0227
+R27_E,G3,center,A*,True,19,145.5,0.0,0.0411
+R27_E,G3,center,A* w=0.0,True,23,145.5,0.0,0.0762
+R27_E,G3,center,A* w=0.5,True,23,145.5,0.0,0.047
+R27_E,G3,center,A* w=1.0,True,19,145.5,0.0,0.0403
+R27_E,G3,center,A* w=1.5,True,19,145.5,0.0,0.041
+R27_E,G3,center,A* w=2.0,True,19,145.5,0.0,0.0432
+R27_E,G3,center,A* w=3.0,True,15,145.5,0.0,0.0347
+R27_E,G3,east,BFS,True,23,109.5,0.0,0.0141
+R27_E,G3,east,DFS,True,20,109.5,0.0,0.0147
+R27_E,G3,east,Dijkstra,True,17,109.5,0.0,0.0268
+R27_E,G3,east,Greedy,True,9,109.5,0.0,0.0152
+R27_E,G3,east,A*,True,10,109.5,0.0,0.0236
+R27_E,G3,east,A* w=0.0,True,17,109.5,0.0,0.0375
+R27_E,G3,east,A* w=0.5,True,13,109.5,0.0,0.0299
+R27_E,G3,east,A* w=1.0,True,10,109.5,0.0,0.0327
+R27_E,G3,east,A* w=1.5,True,9,109.5,0.0,0.0227
+R27_E,G3,east,A* w=2.0,True,9,109.5,0.0,0.0224
+R27_E,G3,east,A* w=3.0,True,9,109.5,0.0,0.0227
+R27_E,G3,west,BFS,True,24,109.5,0.0,0.0145
+R27_E,G3,west,DFS,True,24,109.5,0.0,0.0175
+R27_E,G3,west,Dijkstra,True,18,109.5,0.0,0.028
+R27_E,G3,west,Greedy,True,9,109.5,0.0,0.0156
+R27_E,G3,west,A*,True,14,109.5,0.0,0.0314
+R27_E,G3,west,A* w=0.0,True,18,109.5,0.0,0.0369
+R27_E,G3,west,A* w=0.5,True,15,109.5,0.0,0.0318
+R27_E,G3,west,A* w=1.0,True,14,109.5,0.0,0.0306
+R27_E,G3,west,A* w=1.5,True,9,109.5,0.0,0.0229
+R27_E,G3,west,A* w=2.0,True,9,109.5,0.0,0.0229
+R27_E,G3,west,A* w=3.0,True,9,109.5,0.0,0.0233
+R27_E,G4,nenhum,BFS,True,19,97.5,0.0,0.0119
+R27_E,G4,nenhum,DFS,True,25,97.5,0.0,0.0175
+R27_E,G4,nenhum,Dijkstra,True,14,97.5,0.0,0.0222
+R27_E,G4,nenhum,Greedy,True,7,97.5,0.0,0.013
+R27_E,G4,nenhum,A*,True,12,97.5,0.0,0.0328
+R27_E,G4,nenhum,A* w=0.0,True,14,97.5,0.0,0.0302
+R27_E,G4,nenhum,A* w=0.5,True,12,97.5,0.0,0.0255
+R27_E,G4,nenhum,A* w=1.0,True,12,97.5,0.0,0.0266
+R27_E,G4,nenhum,A* w=1.5,True,7,97.5,0.0,0.0185
+R27_E,G4,nenhum,A* w=2.0,True,7,97.5,0.0,0.0185
+R27_E,G4,nenhum,A* w=3.0,True,7,97.5,0.0,0.0184
+R27_E,G4,center,BFS,True,18,97.5,0.0,0.0119
+R27_E,G4,center,DFS,True,9,97.5,0.0,0.0089
+R27_E,G4,center,Dijkstra,True,13,97.5,0.0,0.0202
+R27_E,G4,center,Greedy,True,7,97.5,0.0,0.0129
+R27_E,G4,center,A*,True,12,97.5,0.0,0.0258
+R27_E,G4,center,A* w=0.0,True,13,97.5,0.0,0.0265
+R27_E,G4,center,A* w=0.5,True,12,97.5,0.0,0.0251
+R27_E,G4,center,A* w=1.0,True,12,97.5,0.0,0.0249
+R27_E,G4,center,A* w=1.5,True,7,97.5,0.0,0.0174
+R27_E,G4,center,A* w=2.0,True,7,97.5,0.0,0.018
+R27_E,G4,center,A* w=3.0,True,7,97.5,0.0,0.0184
+R27_E,G4,east,BFS,True,16,97.5,0.0,0.0112
+R27_E,G4,east,DFS,True,21,97.5,0.0,0.0147
+R27_E,G4,east,Dijkstra,True,12,97.5,0.0,0.0194
+R27_E,G4,east,Greedy,True,7,97.5,0.0,0.0128
+R27_E,G4,east,A*,True,8,97.5,0.0,0.0202
+R27_E,G4,east,A* w=0.0,True,12,97.5,0.0,0.0294
+R27_E,G4,east,A* w=0.5,True,9,97.5,0.0,0.0231
+R27_E,G4,east,A* w=1.0,True,8,97.5,0.0,0.0199
+R27_E,G4,east,A* w=1.5,True,7,97.5,0.0,0.0186
+R27_E,G4,east,A* w=2.0,True,7,97.5,0.0,0.0203
+R27_E,G4,east,A* w=3.0,True,7,97.5,0.0,0.0191
+R27_E,G4,west,BFS,True,19,97.5,0.0,0.0121
+R27_E,G4,west,DFS,True,25,97.5,0.0,0.0175
+R27_E,G4,west,Dijkstra,True,14,97.5,0.0,0.0212
+R27_E,G4,west,Greedy,True,7,97.5,0.0,0.0131
+R27_E,G4,west,A*,True,12,97.5,0.0,0.0271
+R27_E,G4,west,A* w=0.0,True,14,97.5,0.0,0.0318
+R27_E,G4,west,A* w=0.5,True,12,97.5,0.0,0.0264
+R27_E,G4,west,A* w=1.0,True,12,97.5,0.0,0.0273
+R27_E,G4,west,A* w=1.5,True,7,97.5,0.0,0.0198
+R27_E,G4,west,A* w=2.0,True,7,97.5,0.0,0.0188
+R27_E,G4,west,A* w=3.0,True,7,97.5,0.0,0.0186
+R27_E,G5,nenhum,BFS,True,17,85.5,0.0,0.0112
+R27_E,G5,nenhum,DFS,True,26,85.5,0.0,0.0168
+R27_E,G5,nenhum,Dijkstra,True,12,85.5,0.0,0.0191
+R27_E,G5,nenhum,Greedy,True,7,97.5,14.0351,0.0128
+R27_E,G5,nenhum,A*,True,8,85.5,0.0,0.017
+R27_E,G5,nenhum,A* w=0.0,True,12,85.5,0.0,0.0258
+R27_E,G5,nenhum,A* w=0.5,True,9,85.5,0.0,0.0196
+R27_E,G5,nenhum,A* w=1.0,True,8,85.5,0.0,0.0184
+R27_E,G5,nenhum,A* w=1.5,True,8,85.5,0.0,0.0197
+R27_E,G5,nenhum,A* w=2.0,True,8,85.5,0.0,0.0195
+R27_E,G5,nenhum,A* w=3.0,True,8,85.5,0.0,0.0187
+R27_E,G5,center,BFS,True,17,85.5,0.0,0.0117
+R27_E,G5,center,DFS,True,26,85.5,0.0,0.0164
+R27_E,G5,center,Dijkstra,True,12,85.5,0.0,0.0183
+R27_E,G5,center,Greedy,True,7,97.5,14.0351,0.0125
+R27_E,G5,center,A*,True,8,85.5,0.0,0.0176
+R27_E,G5,center,A* w=0.0,True,12,85.5,0.0,0.0262
+R27_E,G5,center,A* w=0.5,True,9,85.5,0.0,0.021
+R27_E,G5,center,A* w=1.0,True,8,85.5,0.0,0.018
+R27_E,G5,center,A* w=1.5,True,8,85.5,0.0,0.0179
+R27_E,G5,center,A* w=2.0,True,8,85.5,0.0,0.018
+R27_E,G5,center,A* w=3.0,True,8,85.5,0.0,0.0183
+R27_E,G5,east,BFS,True,18,97.5,0.0,0.0114
+R27_E,G5,east,DFS,True,25,97.5,0.0,0.0159
+R27_E,G5,east,Dijkstra,True,13,97.5,0.0,0.02
+R27_E,G5,east,Greedy,True,7,97.5,0.0,0.0127
+R27_E,G5,east,A*,True,8,97.5,0.0,0.0192
+R27_E,G5,east,A* w=0.0,True,13,97.5,0.0,0.0291
+R27_E,G5,east,A* w=0.5,True,9,97.5,0.0,0.0221
+R27_E,G5,east,A* w=1.0,True,8,97.5,0.0,0.0195
+R27_E,G5,east,A* w=1.5,True,8,97.5,0.0,0.0193
+R27_E,G5,east,A* w=2.0,True,8,97.5,0.0,0.0198
+R27_E,G5,east,A* w=3.0,True,8,97.5,0.0,0.0196
+R27_E,G5,west,BFS,True,17,85.5,0.0,0.0113
+R27_E,G5,west,DFS,True,26,85.5,0.0,0.0168
+R27_E,G5,west,Dijkstra,True,12,85.5,0.0,0.0192
+R27_E,G5,west,Greedy,True,7,97.5,14.0351,0.013
+R27_E,G5,west,A*,True,8,85.5,0.0,0.0174
+R27_E,G5,west,A* w=0.0,True,12,85.5,0.0,0.0272
+R27_E,G5,west,A* w=0.5,True,9,85.5,0.0,0.0733
+R27_E,G5,west,A* w=1.0,True,8,85.5,0.0,0.0188
+R27_E,G5,west,A* w=1.5,True,8,85.5,0.0,0.0205
+R27_E,G5,west,A* w=2.0,True,8,85.5,0.0,0.0186
+R27_E,G5,west,A* w=3.0,True,8,85.5,0.0,0.0185
+R27_E,G6,nenhum,BFS,True,11,73.5,0.0,0.0081
+R27_E,G6,nenhum,DFS,True,27,73.5,0.0,0.0169
+R27_E,G6,nenhum,Dijkstra,True,8,73.5,0.0,0.0135
+R27_E,G6,nenhum,Greedy,True,6,73.5,0.0,0.0094
+R27_E,G6,nenhum,A*,True,6,73.5,0.0,0.0135
+R27_E,G6,nenhum,A* w=0.0,True,8,73.5,0.0,0.02
+R27_E,G6,nenhum,A* w=0.5,True,6,73.5,0.0,0.0141
+R27_E,G6,nenhum,A* w=1.0,True,6,73.5,0.0,0.0142
+R27_E,G6,nenhum,A* w=1.5,True,6,73.5,0.0,0.0139
+R27_E,G6,nenhum,A* w=2.0,True,6,73.5,0.0,0.0137
+R27_E,G6,nenhum,A* w=3.0,True,6,73.5,0.0,0.0143
+R27_E,G6,center,BFS,True,11,73.5,0.0,0.0083
+R27_E,G6,center,DFS,True,27,73.5,0.0,0.017
+R27_E,G6,center,Dijkstra,True,8,73.5,0.0,0.0136
+R27_E,G6,center,Greedy,True,6,73.5,0.0,0.0099
+R27_E,G6,center,A*,True,6,73.5,0.0,0.0139
+R27_E,G6,center,A* w=0.0,True,8,73.5,0.0,0.0198
+R27_E,G6,center,A* w=0.5,True,6,73.5,0.0,0.0137
+R27_E,G6,center,A* w=1.0,True,6,73.5,0.0,0.0139
+R27_E,G6,center,A* w=1.5,True,6,73.5,0.0,0.0138
+R27_E,G6,center,A* w=2.0,True,6,73.5,0.0,0.0143
+R27_E,G6,center,A* w=3.0,True,6,73.5,0.0,0.014
+R27_E,G6,east,BFS,True,24,109.5,0.0,0.0144
+R27_E,G6,east,DFS,True,24,109.5,0.0,0.0166
+R27_E,G6,east,Dijkstra,True,18,109.5,0.0,0.0283
+R27_E,G6,east,Greedy,True,10,109.5,0.0,0.0161
+R27_E,G6,east,A*,True,10,109.5,0.0,0.0798
+R27_E,G6,east,A* w=0.0,True,18,109.5,0.0,0.1297
+R27_E,G6,east,A* w=0.5,True,13,109.5,0.0,0.0273
+R27_E,G6,east,A* w=1.0,True,10,109.5,0.0,0.023
+R27_E,G6,east,A* w=1.5,True,10,109.5,0.0,0.0225
+R27_E,G6,east,A* w=2.0,True,10,109.5,0.0,0.0222
+R27_E,G6,east,A* w=3.0,True,10,109.5,0.0,0.0222
+R27_E,G6,west,BFS,True,11,73.5,0.0,0.0086
+R27_E,G6,west,DFS,True,27,73.5,0.0,0.0172
+R27_E,G6,west,Dijkstra,True,8,73.5,0.0,0.0141
+R27_E,G6,west,Greedy,True,6,73.5,0.0,0.0098
+R27_E,G6,west,A*,True,6,73.5,0.0,0.0141
+R27_E,G6,west,A* w=0.0,True,8,73.5,0.0,0.0199
+R27_E,G6,west,A* w=0.5,True,6,73.5,0.0,0.0145
+R27_E,G6,west,A* w=1.0,True,6,73.5,0.0,0.0139
+R27_E,G6,west,A* w=1.5,True,6,73.5,0.0,0.0495
+R27_E,G6,west,A* w=2.0,True,6,73.5,0.0,0.0136
+R27_E,G6,west,A* w=3.0,True,6,73.5,0.0,0.0136

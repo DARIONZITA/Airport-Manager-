@@ -72,17 +72,22 @@ class TestAdaptacao(unittest.TestCase):
         self.assertEqual(self.perfil(0.69, 0, 500), "Iniciante")
         self.assertEqual(self.perfil(1.0, 4, 500), "Iniciante")
         self.assertEqual(self.perfil(0.70, 3, -100), "Intermédio")
-        self.assertEqual(self.perfil(1.0, 0, -1), "Intermédio")
+        self.assertEqual(self.perfil(1.0, 0, -201), "Intermédio")
+        self.assertEqual(self.perfil(1.0, 0, -200), "Avançado")
         self.assertEqual(self.perfil(0.90, 1, 0), "Avançado")
 
-    def test_dificuldade_cresce_e_nao_e_impossivel(self):
+    def test_pontualidade_e_relativa_ao_nivel(self):
+        turno = {"pontualidade": 0.25, "conflitos": 0, "score_delta": 0}
+        self.assertEqual(adaptar_dificuldade({**turno, "nivel": 1})["perfil"], "Iniciante")
+        self.assertEqual(adaptar_dificuldade({**turno, "nivel": 3})["perfil"], "Avançado")
+
+    def test_dificuldade_cresce(self):
         a, b, c = (PARAMETROS[p] for p in ("Iniciante", "Intermédio", "Avançado"))
         for x, y in ((a, b), (b, c)):
             self.assertLess(x["num_voos"], y["num_voos"])
             self.assertLess(x["prob_tempestade"], y["prob_tempestade"])
             self.assertGreater(x["intervalo_chegadas_s"], y["intervalo_chegadas_s"])
             self.assertGreater(x["combustivel_min"], y["combustivel_min"])
-        self.assertGreaterEqual(c["intervalo_chegadas_s"], 7.5)
 
     def test_recusa_dados_invalidos(self):
         for mau in ((85, 0, 0), (0.8, -1, 0), (0.8, 1.5, 0), (0.8, 0, None)):

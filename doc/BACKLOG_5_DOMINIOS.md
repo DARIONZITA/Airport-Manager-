@@ -90,15 +90,15 @@ Este documento organiza o trabalho de implementação do **Backend de IA (`backe
   - [x] Exportar `data/ml_metrics.json` (`accuracy`, `f1_score`, `mae`, `confusion_matrix`, `feature_importances`, hiperparâmetros) e guardar PNG da árvore de decisão e gráficos em `docs_relatorio/`.
 
 ### Inferência e Adaptação (`backend_ai/engines/ml_engine.py`)
-- [ ] **P3.3** — Carregar `.joblib` no arranque e expor `POST /api/predict-delay` (ligado ao cartão do voo no Godot para mostrar risco real e minutos estimados).
-- [ ] **P3.4** — Implementar `POST /api/adapt-difficulty`: recebe `{pontualidade, conflitos, score_delta}` do fim do turno, classifica o jogador em **Iniciante**, **Intermédio** ou **Avançado**, e devolve parâmetros ajustados para o nível seguinte (frequência de voos, probabilidade de tempestade, combustível inicial).
-- [ ] **P3.5** — Expor `GET /api/ml-metrics` e ligar ao separador `F1 > Modelo ML` no Godot (`f1_ml_label`) para exibir as métricas ao vivo durante a defesa.
+- [x] **P3.3** — Carregar `.joblib` no arranque e expor `POST /api/predict-delay` (ligado ao cartão do voo no Godot para mostrar risco real e minutos estimados).
+- [x] **P3.4** — Implementar `POST /api/adapt-difficulty`: recebe `{pontualidade, conflitos, score_delta}` do fim do turno, classifica o jogador em **Iniciante**, **Intermédio** ou **Avançado**, e devolve parâmetros ajustados para o nível seguinte (frequência de voos, probabilidade de tempestade, combustível inicial).
+- [x] **P3.5** — Expor `GET /api/ml-metrics` e ligar ao separador `F1 > Modelo ML` no Godot (`f1_ml_label`) para exibir as métricas ao vivo durante a defesa.
 
 ### Testes e Gráficos para o Relatório (`evaluate_agents.py`)
-- [ ] **P3.6** — Criar `evaluate_agents.py` para correr **30 seeds automáticas em modo headless** comparando:
-  - [ ] `Agente A (Optimizado)` vs `Agente B (Básico)` (Pontuação, Atraso Médio, Conflitos).
-  - [ ] `BFS` vs `DFS` vs `Dijkstra` vs `Greedy` vs `A*` (Nós expandidos e Tempo em ms).
-- [ ] **P3.7** — Exportar tabelas e gráficos PNG para `docs_relatorio/` e registar logs de partida em `backend_ai/data/match_logs/`.
+- [x] **P3.6** — Criar `evaluate_agents.py` para correr **30 seeds automáticas em modo headless** comparando:
+  - [x] `Agente A (Optimizado)` vs `Agente B (Básico)` (Pontuação, Atraso Médio, Conflitos).
+  - [x] `BFS` vs `DFS` vs `Dijkstra` vs `Greedy` vs `A*` (Nós expandidos e Tempo em ms).
+- [x] **P3.7** — Exportar tabelas e gráficos PNG para `docs_relatorio/` e registar logs de partida em `backend_ai/data/match_logs/`.
 
 ---
 

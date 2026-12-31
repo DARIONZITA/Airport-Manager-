@@ -12,7 +12,7 @@ Este guia parte do zero. Não é preciso saber IA nem conhecer o projecto.
 | [4. O jogo](#4-o-jogo) | Regras, como jogar, como ganhar |
 | [5. A implementação](#5-a-implementação) | Como as peças encaixam e o que já funciona |
 | [6. O que já fizeste](#6-o-que-já-fizeste-p31-e-p32) | P3.1 e P3.2 explicados passo a passo |
-| [7. O que falta fazer](#7-o-que-falta-fazer-p33-a-p37) | P3.3 a P3.7 |
+| [7. O resto do teu trabalho](#7-o-resto-do-teu-trabalho-p33-a-p37) | P3.3 a P3.7 |
 | [8. Preparar a defesa](#8-preparar-a-defesa) | Perguntas e respostas |
 | [9. Glossário](#9-glossário) | Consulta rápida |
 
@@ -171,7 +171,7 @@ Um **modelo** é o resultado dessa aprendizagem. Dás-lhe um voo novo e ele devo
 | **Feature** | Coluna que o modelo usa para prever | vento, clima, portões ocupados... (7) |
 | **Target** | A resposta a prever | risco e minutos de atraso |
 | **Treino** | Aprender com os exemplos | `train_models.py` |
-| **Inferência** | Usar o modelo já treinado | será o P3.3 |
+| **Inferência** | Usar o modelo já treinado | P3.3, `ml_engine.py` |
 
 O nosso caso chama-se **aprendizagem supervisionada**, porque os exemplos trazem a resposta certa. Existem mais dois tipos, que não usamos: **não supervisionada** (encontrar grupos sem respostas) e **por reforço** (aprender por tentativa e recompensa).
 
@@ -378,7 +378,8 @@ O botão **Auto IA** resolve um voo por ti.
 | Acontecimento | Pontos | Segurança |
 |---|---:|---:|
 | Atribuir um voo | +100 | |
-| Voo descola | +50 | |
+| Voo descola a horas (até 5 min de atraso) | +50 | |
+| Voo descola atrasado | -2 por minuto | |
 | Conflito (escolha inválida) | -50 | -5 ou -10 |
 | Voo desviado (sem combustível) | -80 | -25 |
 | Turno sem conflitos nem desvios | +200 | |
@@ -400,9 +401,11 @@ O botão **Auto IA** resolve um voo por ti.
 | 1. Manhã Calma | 7 | Aprender |
 | 2. Hora de Ponta | 11 | Aparecem aviões L e um troço bloqueado |
 | 3. Tempestade Nocturna | 14 | Pista 27R fechada |
-| 4. Gestão Adaptativa | 16 | Devia adaptar-se ao jogador. **É o teu P3.4** |
+| 4. Gestão Adaptativa | 12 a 20 | Adapta-se ao jogador. **É o teu P3.4** |
 
-> **Problema encontrado: o nível 3 não se consegue ganhar cumprindo as regras.** Com tempestade só há uma pista, ocupada 7,5 s por cada voo. O combustível máximo (17,5) dura cerca de 55 s. Nesse tempo cabem no máximo 8 aterragens, mas há 14 voos: pelo menos 6 são desviados, e com 3 já se perde. Só se passa mudando o clima no botão, ou desligando regras no F1. O grupo deve corrigir isto antes da defesa, por exemplo com mais combustível ou voos a chegar aos poucos.
+Os voos chegam aos poucos, cada um à sua hora prevista (na lista aparece "em 12s"). O intervalo é 8, 3, 6 e 4 segundos nos níveis 1 a 4. O **atraso** é o tempo entre a hora prevista e a autorização, em que 1 segundo real vale 0,5 min do jogo.
+
+Antes apareciam todos ao mesmo tempo, e era impossível ganhar o nível 3 cumprindo as regras.
 
 ---
 
@@ -428,7 +431,7 @@ O botão **Auto IA** resolve um voo por ti.
 | **JSON** | Formato de texto para trocar dados |
 | **localhost:8000** | O endereço do Python, no teu próprio computador. Não precisa de internet |
 
-**Exemplo do que será o P3.3.** O jogo pergunta:
+**Exemplo, o P3.3.** O jogo pergunta:
 
 ```json
 {"hora_dia": 18, "classe_aeronave": "L", "codigo_clima": 3, "vento_kmh": 52,
@@ -455,22 +458,23 @@ Este exemplo mostra como os cinco domínios trabalham juntos. Vale a pena sabê-
 
 ### 5.3 O que existe mesmo hoje
 
-O painel F1 já parece ter IA, mas quase tudo ainda é provisório. **Convém saberes isto antes da defesa.** O enunciado avisa que "não basta colocar um botão com o nome de IA".
+| Parte | Estado |
+|---|---|
+| Cenário 3D, interface, bloqueios | Funciona |
+| Servidor Python (FastAPI) | Funciona |
+| Pesquisa no F1 (5 algoritmos e `w`) | Real, calculada em Python |
+| Risco e minutos de cada voo | Reais, dos teus modelos |
+| Separador "Modelo ML" | Métricas reais |
+| Adaptação do nível 4 | Funciona |
+| IA Rival e Agentes A e B | Reais, simulados em Python |
+| "Auto IA" e "Reorganizar IA (CSP)" | **Na `main` ainda usam uma regra simples do jogo, não o CSP.** A ligação está na branch `feat/paulo.kelvin` |
+| "Porquê esta decisão?" | Texto montado pelo jogo. A prova do motor de regras está na mesma branch |
 
-| Parte | Hoje | Falta |
-|---|---|---|
-| Cenário 3D, aviões, interface | Funciona | |
-| Bloqueios por classe, pista, portão e tempestade | Funciona, com `if` simples no jogo | Motor lógico real |
-| "Auto IA" e "Reorganizar IA (CSP)" | Escolhem o voo mais urgente e o primeiro portão livre. **Não há CSP** | OR-Tools |
-| Algoritmos de pesquisa no F1 | Os "nós expandidos" são **números inventados**. A rota tem dois formatos fixos, e o `w` não a altera | NetworkX |
-| "IA Rival" | Ganha **75 pontos a cada 6,5 segundos**. Não joga | Agentes A e B |
-| Risco no cartão do voo | **Sorteado ao acaso** (Emergência é sempre Alto) | O teu P3.3 |
-| Separador "Modelo ML" | Texto fixo | O teu P3.5 |
-| Atrasos | **Não são medidos.** Todo o voo concluído conta como pontual | Necessário para o P3.4 |
-| Servidor Python (FastAPI) | Não existe | Pessoa 1 |
-| Dataset e modelos de ML | **Feito, com testes a passar** | |
+Para ver a IA, o servidor tem de estar ligado antes do jogo:
 
-Isto reflecte a branch actual e a `main`. Os colegas podem ter trabalho por enviar: pergunta-lhes.
+```powershell
+backend_ai/.venv/Scripts/python -m uvicorn backend_ai.main:app --port 8000
+```
 
 ### 5.4 Mapa das pastas
 
@@ -553,32 +557,27 @@ Mais detalhe em [P3.1-dataset.md](P3.1-dataset.md) e [P3.2-treino-modelos.md](P3
 
 ---
 
-## 7. O que falta fazer (P3.3 a P3.7)
+## 7. O resto do teu trabalho (P3.3 a P3.7)
 
-| Tarefa | Em palavras simples | Depende de |
-|---|---|---|
-| **P3.3** | O jogo pergunta ao teu modelo o risco de cada voo, em vez de o sortear | Servidor da Pessoa 1 |
-| **P3.4** | No fim do turno, classifica o jogador (Iniciante, Intermédio, Avançado) e ajusta o nível seguinte | O jogo medir atrasos |
-| **P3.5** | Mostrar as métricas reais no separador "Modelo ML" do F1 | Servidor da Pessoa 1 |
-| **P3.6** | Correr 30 simulações automáticas e comparar agentes e algoritmos | Pessoas 1 e 2 |
-| **P3.7** | Tabelas e gráficos finais, e registos das partidas | P3.6 |
+| Tarefa | Em palavras simples |
+|---|---|
+| **P3.3** | Quando um voo chega ao radar, o jogo pergunta ao teu modelo o risco e os minutos |
+| **P3.4** | No fim de cada turno, classifica o jogador e ajusta o nível 4 |
+| **P3.5** | As métricas do treino aparecem em F1 > Modelo ML |
+| **P3.6** | 30 partidas por nível, Agente A contra B, e os 5 algoritmos em 48 rotas |
+| **P3.7** | Tabelas, gráficos e registo das partidas |
 
-**Ponto de situação:** a parte em Python do P3.3, P3.4 e P3.5 já está feita e testada (`ml_engine.py`). Falta ligá-la ao servidor e ao jogo. Ver [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md).
+![Agente A e Agente B](../../docs_relatorio/comparacao_agentes.png)
 
-**Exemplo de adaptação (P3.4):**
+**O que os resultados dizem:**
 
-| Jogador | Desempenho | Nível seguinte |
-|---|---|---|
-| Iniciante | Muitos atrasos e conflitos | Menos voos, mais combustível |
-| Avançado | Quase sem erros | Mais voos, mais tempestades |
+- O Agente A ganha com clareza nos níveis 2 e 4. No nível 1 empatam, porque é fácil. No nível 3 a vantagem é pequena: só há uma pista e pouco por onde escolher.
+- O A\* encontra sempre a melhor rota, como o Dijkstra, mas explora menos nós (11,8 contra 16,6).
+- **O ML não melhorou os pontos do Agente A.** Com e sem ele, os resultados são quase iguais. No jogo, o ML serve para informar o jogador e a adaptação serve para ajustar a dificuldade.
 
-A adaptação é uma das regras pedagógicas do enunciado (a número 7). Mostrar dois jogadores diferentes a receberem níveis diferentes seria uma boa demonstração.
+Detalhes em [P3.3-a-P3.5-ml-engine.md](P3.3-a-P3.5-ml-engine.md) e [P3.6-P3.7-avaliacao.md](P3.6-P3.7-avaliacao.md).
 
-**A decidir em grupo:**
-
-- **Atraso do voo anterior:** o modelo precisa deste valor, mas o jogo ainda não o calcula.
-- **O nível 3 impossível** (secção 4.7).
-- **A grelha de avaliação:** o enunciado traz duas. Numa, ML vale 15 e testes, relatório e defesa valem 10. Na outra, ML vale 20, testes 10, e relatório e defesa 10. O nosso backlog mistura as duas (soma 105). Convém perguntar ao professor qual conta.
+**A decidir em grupo:** o enunciado traz duas grelhas de avaliação. Numa, ML vale 15 e testes, relatório e defesa valem 10. Na outra, ML vale 20, testes 10, e relatório e defesa 10. Convém perguntar ao professor qual conta.
 
 ---
 
@@ -627,7 +626,7 @@ Porque só 8% dos voos são de risco Alto. Ignorá-los quase não baixaria a acc
 Com mais exemplos de risco Alto, dados de partidas reais, ou uma random forest também na classificação.
 
 **Onde é que o ML influencia o jogo?**
-No plano, em três sítios: o risco no cartão do voo, a regra R6 (mais de 20 min previstos leva a reorganizar) e a dificuldade do nível seguinte. *Só digas que funciona depois de P3.3 e P3.4 estarem ligados.*
+O modelo treinado mostra o risco e os minutos no cartão de cada voo e dá esse risco ao Agente A. Medimos se isso melhora os pontos do Agente A e a diferença foi quase nula. A dificuldade do nível 4 também se adapta, mas com regras, não com um modelo treinado.
 
 ### Testa-te
 

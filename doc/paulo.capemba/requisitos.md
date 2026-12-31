@@ -12,7 +12,7 @@
 | joblib | 1.6.0 | Guardar os modelos | Instalado no `.venv` | ver abaixo |
 | matplotlib | 3.11.2 | Gráficos | Instalado no `.venv` | ver abaixo |
 | Godot | 4.8 | Ver a IA dentro do jogo (P3.3 a P3.5) | Instalado com o winget | `winget install GodotEngine.GodotEngine` |
-| FastAPI e uvicorn | a definir | Endpoints (P3.3 a P3.5) | **Por instalar** | a definir com a Pessoa 1 |
+| FastAPI, uvicorn, httpx, NetworkX, OR-Tools | ver `requirements-p2.txt` | Servidor, pesquisa e CSP | Instalado no `.venv` | ver abaixo |
 
 ## Instalar as bibliotecas
 
@@ -20,7 +20,7 @@ Em PowerShell, na raiz do projecto:
 
 ```powershell
 python -m venv backend_ai/.venv
-backend_ai/.venv/Scripts/python -m pip install -r backend_ai/requirements-ml.txt
+backend_ai/.venv/Scripts/python -m pip install -r backend_ai/requirements-ml.txt -r backend_ai/requirements-p2.txt
 ```
 
 O download pode demorar vários minutos. As bibliotecas ficam só em `backend_ai/.venv`, que não vai para o Git: cada membro cria o seu.

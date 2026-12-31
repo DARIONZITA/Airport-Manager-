@@ -78,7 +78,9 @@ func request_schedule(payload: Dictionary) -> bool:
 func request_ml(endpoint: String, payload: Dictionary) -> bool:
 	# endpoint: "/api/predict-delay" | "/api/mirror/step" | "/api/adapt-difficulty" | ...
 	if _ml_busy:
-		_pending_ml = {"queued_endpoint": endpoint, "queued": payload}
+		# Só junta à fila: apagar o resto perdia a identificação do pedido em curso.
+		_pending_ml["queued_endpoint"] = endpoint
+		_pending_ml["queued"] = payload
 		return false
 	_pending_ml["endpoint"] = endpoint
 	return _start_post(_ml_http, endpoint, payload, "_ml")
