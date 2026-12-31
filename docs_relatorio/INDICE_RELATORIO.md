@@ -109,5 +109,5 @@ Este índice segue directamente a grelha de avaliação de **100 valores** e os 
 ---
 
 ### Anexos (Preparação para a Defesa)
-- **Anexo A:** Guia rápido de execução (`run_windows.bat` / endpoints FastAPI `/docs`).
+- **Anexo A:** [Manual de Utilizador](MANUAL_UTILIZADOR.md) (instalação, execução e regras) e endpoints FastAPI (`/docs`).
 - **Anexo B:** Mapeamento directo dos **6 Desafios Obrigatórios da Defesa** para os controlos do painel `F1`.
