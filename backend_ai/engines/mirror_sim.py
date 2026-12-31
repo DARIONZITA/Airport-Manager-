@@ -18,6 +18,7 @@ from .logic_engine import avaliar_regras, carregar_layout
 INTERVALO_DECISAO_S = 1.8   # igual ao demo_timer do jogo
 TEMPO_ATE_CONCLUIR_S = 21.0 # aterrar + táxi + portão + descolar
 PASSO_S = 0.1
+LIMITE_PONTUAL_MIN = 5.0    # igual a _advance_flight_phase() no main.gd
 LOGGER = logging.getLogger(__name__)
 
 
@@ -34,7 +35,7 @@ class Simulacao:
         self.proxima_decisao = INTERVALO_DECISAO_S
         self.score = 0
         self.seguranca = 100
-        self.concluidos = self.desviados = 0
+        self.concluidos = self.desviados = self.pontuais = 0
         self.log = []
         self.esperas = []                      # segundos no radar até ser autorizado
         self.terminado = False
@@ -65,6 +66,7 @@ class Simulacao:
         for voo in list(self.radar):
             if voo.get("chega_em_s", 0) > 0:          # ainda não chegou ao radar
                 voo["chega_em_s"] -= dt
+                voo["entrou_s"] = self.tempo      # a espera conta desde a chegada
                 continue
             voo["combustivel"] -= dt * CONSUMO_POR_S
             if voo["combustivel"] <= 0:
@@ -79,7 +81,12 @@ class Simulacao:
             if item[1] <= 0:
                 self.em_operacao.remove(item)
                 self.concluidos += 1
-                self.score += 50
+                atraso = item[0]["atraso_min"]
+                if atraso <= LIMITE_PONTUAL_MIN:
+                    self.pontuais += 1
+                    self.score += 50
+                else:
+                    self.score = max(0, self.score - int(atraso) * 2)
 
         self.proxima_decisao -= dt
         if self.proxima_decisao <= 1e-9:
@@ -103,7 +110,9 @@ class Simulacao:
         self.pistas[accao["pista"]] = OCUPACAO_PISTA_S[slots]
         self.portoes[accao["portao"]] = OCUPACAO_PORTAO_S
         self.em_operacao.append([voo, TEMPO_ATE_CONCLUIR_S, accao["pista"], accao["portao"]])
-        self.esperas.append(self.tempo - voo.get("entrou_s", 0.0))
+        espera = self.tempo - voo.get("entrou_s", 0.0)
+        voo["atraso_min"] = espera * 0.5       # 1 s = 0,5 min do jogo
+        self.esperas.append(espera)
         self.score += 100
         self.log.append(f"{self.tempo:5.1f}s {voo['id']} -> {accao['pista']} / {accao['portao']}")
 
@@ -115,9 +124,10 @@ class Simulacao:
 
     def estado_api(self):
         posicao = {g["id"]: g["position"] for g in self.layout["gates"]}
+        no_radar = self.estado()["voos"]
         avioes = [MirrorAircraftSnapshot(
             id=v["id"], classe=v["classe"], estado="radar", x=-125.0, z=0.0,
-            combustivel_min=round(max(0.0, v["combustivel"]), 1)) for v in self.radar]
+            combustivel_min=round(max(0.0, v["combustivel"]), 1)) for v in no_radar]
         avioes += [MirrorAircraftSnapshot(
             id=v["id"], classe=v["classe"], estado="em_operacao",
             x=posicao[portao][0], z=posicao[portao][2], runway=pista, gate=portao,
@@ -126,7 +136,7 @@ class Simulacao:
         return MirrorAgentState(
             score=self.score, atraso_medio=self.atraso_medio_min(),
             seguranca=self.seguranca, conflitos=0,  # os agentes nunca violam regras
-            avioes_no_radar=len(self.radar),
+            avioes_no_radar=len(no_radar),
             portoes_ocupados=[g for g, t in self.portoes.items() if t > 0],
             pistas_ocupadas=[p for p, t in self.pistas.items() if t > 0],
             avioes=avioes)
@@ -181,12 +191,12 @@ def step(request: MirrorStepRequest) -> MirrorStepResponse:
             or request.level != duelo_actual["nivel"]):
         layout = carregar_layout()
         try:
-            from .ml_engine import MLEngine
-            ml = MLEngine()
+            from .ml_engine import obter_engine
+            ml = obter_engine()   # partilhado: carregar os modelos demora mais de 1 s
         except (ImportError, OSError, pickle.UnpicklingError, TypeError, ValueError) as exc:
             LOGGER.warning("Duelo espelhado sem ML: não foi possível carregar o modelo: %s", exc)
             ml = None
-        duelo_actual = {"tick": 0, "nivel": request.level,
+        duelo_actual = {"tick": 0, "nivel": request.level, "vistos": set(),
                         "A": Simulacao(layout, AgenteA(layout, ml), []),
                         "B": Simulacao(layout, AgenteB(layout), [])}
         _duelos[request.seed] = duelo_actual
@@ -198,14 +208,19 @@ def step(request: MirrorStepRequest) -> MirrorStepResponse:
     decorrido = min(request.tick - duelo_actual["tick"], 30)
     duelo_actual["tick"] = request.tick
 
+    # Se o jogo repetir um pedido (timeout), os mesmos voos não entram duas vezes.
+    novos = [f for f in request.new_flights if f.id not in duelo_actual["vistos"]]
+    duelo_actual["vistos"].update(f.id for f in novos)
+
     registo = []
     for nome in ("A", "B"):
         sim = duelo_actual[nome]
         sim.clima = {"vento_kmh": vento, "chuva": "forte" if tempestade else "nenhuma"}
-        for f in request.new_flights:
+        for f in novos:
             sim.radar.append({"id": f.id, "classe": f.classe, "prioridade": f.prioridade,
-                              "combustivel": f.combustivel_min, "entrou_s": sim.tempo})
-        if request.new_flights:
+                              "combustivel": f.combustivel_min, "entrou_s": sim.tempo,
+                              "chega_em_s": f.chega_em_s})
+        if novos:
             sim.terminado = sim.falhou
         antes = len(sim.log)
         if decorrido and (sim.radar or sim.em_operacao):

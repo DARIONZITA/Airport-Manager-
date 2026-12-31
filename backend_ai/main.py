@@ -16,6 +16,7 @@ Documentação interactiva (Swagger): http://127.0.0.1:8000/docs
 from __future__ import annotations
 
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
@@ -50,7 +51,19 @@ from backend_ai.schemas import (  # noqa: E402
     TaxiRouteResponse,
 )
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Carrega os modelos de ML antes do primeiro pedido (demora mais de 1 s)."""
+    try:
+        ml_service.obter_engine()
+    except Exception as erro:  # sem modelos, os outros motores continuam a funcionar
+        ml_service.LOGGER.warning("Modelos de ML não carregados: %s", erro)
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Airport Manager 3D — Backend de IA",
     description="API local de IA para o Airport Manager 3D (Godot 4 + FastAPI).",
     version="1.0.0",

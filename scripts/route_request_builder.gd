@@ -21,6 +21,11 @@ static func runway_node(runway: String) -> String:
 	return RUNWAY_TO_NODE.get(runway, "R09_E")
 
 
+static func departure_node(runway: String) -> String:
+	# As descolagens comecam na cabeceira Oeste.
+	return "R27_W" if runway == "27R" else "R09_W"
+
+
 static func gate_node(gate: String) -> String:
 	return GATE_TO_NODE.get(gate, "G1")
 

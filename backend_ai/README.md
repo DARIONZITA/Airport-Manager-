@@ -15,11 +15,12 @@ backend_ai/
 │   ├── search_engine/       # NetworkX: BFS, DFS, Dijkstra, Greedy, Weighted A*
 │   ├── ml_engine.py         # Inferência de atrasos (.joblib) e adaptação de dificuldade
 │   ├── ml_service.py        # Adapter entre schemas.py e ml_engine.py
-│   ├── csp_engine.py        # OR-Tools CP-SAT (escalonamento sem conflitos) [stub P2]
-│   ├── logic_engine.py      # Forward Chaining (Regras R1–R6) [stub P2]
+│   ├── csp_engine.py        # OR-Tools CP-SAT (escalonamento sem conflitos)
+│   ├── logic_engine.py      # Forward Chaining (Regras R1–R6)
 │   └── mirror_sim.py        # Simulador headless do Duelo Espelhado
 ├── training/
 │   ├── generate_dataset.py  # Gera data/voos_historico.csv
+│   ├── evaluate_agents.py   # Compara agentes e algoritmos (P3.6 e P3.7)
 │   └── train_models.py      # Treina DecisionTree + RandomForest e grava .joblib
 ├── models/
 │   ├── delay_clf.joblib     # Classificador de risco (Baixo / Medio / Alto)
@@ -76,8 +77,8 @@ Com o servidor a correr, basta abrir `Main.tscn` no **Godot 4** e executar o jog
 | `/api/predict-delay` | `POST` | `ml_engine` (`DecisionTreeClassifier` + `RandomForestRegressor`) | Activo |
 | `/api/adapt-difficulty` | `POST` | `ml_engine` (`adaptar_dificuldade`) | Activo |
 | `/api/ml-metrics` | `GET` | `ml_engine` (`data/ml_metrics.json`) | Activo |
-| `/api/schedule` | `POST` | `csp_engine` (`OR-Tools CP-SAT`) | *Stub (501)* — Pessoa 2 |
-| `/api/evaluate-rules` | `POST` | `logic_engine` (`R1`–`R6`) | *Stub (501)* — Pessoa 2 |
+| `/api/schedule` | `POST` | `csp_engine` (`OR-Tools CP-SAT`) | Activo |
+| `/api/evaluate-rules` | `POST` | `logic_engine` (`R1`–`R6`) | Activo |
 | `/api/mirror/step` | `POST` | `mirror_sim` (Duelo Espelhado) | Activo |
 
 ---

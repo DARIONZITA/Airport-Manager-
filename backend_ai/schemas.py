@@ -184,6 +184,10 @@ class Flight(ApiModel):
         validation_alias=AliasChoices("eta", "slot_in", "hora_chegada"),
         description="Slot de chegada previsto (ETA em unidades de slot).",
     )
+    chega_em_s: float = Field(
+        default=0.0, ge=0.0,
+        description="Segundos até o voo aparecer no radar (chegadas espaçadas no duelo).",
+    )
     runway: str | None = Field(
         default=None,
         validation_alias=AliasChoices("runway", "pista"),

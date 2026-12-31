@@ -5,6 +5,7 @@ chamar os métodos. Dados inválidos dão ValueError (responder com HTTP 422).
 """
 import json
 import math
+from functools import lru_cache
 from pathlib import Path
 
 import joblib
@@ -25,16 +26,23 @@ LIMITES = {
 }
 INTEIROS = {"hora_dia", "codigo_clima", "ocupacao_pistas", "ocupacao_portoes"}
 
-# O intervalo nunca desce abaixo de 7,5 s: é o tempo que cada aterragem ocupa a
-# única pista aberta durante uma tempestade (runway_times em scripts/main.gd).
+# Afinado por simulação: sem tempestade, o Agente A atende todos os voos nos três
+# perfis e o Agente B falha no Avançado. Com tempestade (só uma pista), o jogo
+# nunca usa menos de 7 s entre chegadas (INTERVALO_MIN_TEMPESTADE_S no main.gd).
 PARAMETROS = {
-    "Iniciante": {"num_voos": 12, "intervalo_chegadas_s": 12.0, "prob_tempestade": 0.10,
+    "Iniciante": {"num_voos": 12, "intervalo_chegadas_s": 8.0, "prob_tempestade": 0.10,
                   "combustivel_min": 20.0, "combustivel_max": 28.0},
-    "Intermédio": {"num_voos": 16, "intervalo_chegadas_s": 9.0, "prob_tempestade": 0.25,
+    "Intermédio": {"num_voos": 16, "intervalo_chegadas_s": 6.0, "prob_tempestade": 0.25,
                    "combustivel_min": 14.0, "combustivel_max": 22.0},
-    "Avançado": {"num_voos": 20, "intervalo_chegadas_s": 8.0, "prob_tempestade": 0.45,
+    "Avançado": {"num_voos": 20, "intervalo_chegadas_s": 4.0, "prob_tempestade": 0.45,
                  "combustivel_min": 10.0, "combustivel_max": 17.5},
 }
+
+
+# Pontualidade média do Agente A em cada nível (docs_relatorio/tabela_agentes.csv).
+# É a referência: no nível 3 nem a melhor IA chega aos 70% de voos pontuais.
+PONTUALIDADE_IA = {1: 1.00, 2: 0.54, 3: 0.25, 4: 0.83}
+TOLERANCIA_PONTOS = 200  # o bónus de um turno sem desvios nem conflitos
 
 
 def _numero(dados, campo, minimo=-math.inf, maximo=math.inf, inteiro=False):
@@ -53,24 +61,35 @@ def _numero(dados, campo, minimo=-math.inf, maximo=math.inf, inteiro=False):
 def adaptar_dificuldade(resumo):
     """Classifica o jogador pelo turno e devolve os parâmetros do nível seguinte.
 
-    resumo: pontualidade (0 a 1), conflitos, score_delta (jogador menos IA).
+    resumo: pontualidade (0 a 1), conflitos, score_delta (jogador menos IA) e,
+    opcionalmente, nivel (1 a 4). A pontualidade é comparada com a da IA nesse nível.
     """
     pontualidade = _numero(resumo, "pontualidade", 0, 1)
     conflitos = _numero(resumo, "conflitos", 0, inteiro=True)
     delta = _numero(resumo, "score_delta")
 
-    if pontualidade < 0.70 or conflitos >= 4:  # 70% é a meta de vitória do design
+    nivel = _numero({"nivel": 1, **resumo}, "nivel", 1, inteiro=True)
+    referencia = PONTUALIDADE_IA.get(nivel, PONTUALIDADE_IA[4])
+    relativa = pontualidade / referencia
+
+    if relativa < 0.70 or conflitos >= 4:
         perfil = "Iniciante"
-    elif pontualidade >= 0.90 and conflitos <= 1 and delta >= 0:
+    elif relativa >= 0.90 and conflitos <= 1 and delta >= -TOLERANCIA_PONTOS:
         perfil = "Avançado"
     else:
         perfil = "Intermédio"
     return {
         "perfil": perfil,
         "parametros": dict(PARAMETROS[perfil]),
-        "motivo": f"Pontualidade {pontualidade:.0%}, {conflitos} conflito(s), "
+        "motivo": f"Pontualidade {pontualidade:.0%} (IA: {referencia:.0%}), {conflitos} conflito(s), "
                   f"{delta:+.0f} pontos face à IA.",
     }
+
+
+@lru_cache(maxsize=1)
+def obter_engine():
+    """Um só MLEngine para todo o servidor."""
+    return MLEngine()
 
 
 class MLEngine:

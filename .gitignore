@@ -7,3 +7,6 @@
 __pycache__/
 *.pyc
 godot_v4.8-stable_win64/
+
+# Registos locais das partidas
+backend_ai/data/match_logs/partidas.csv
