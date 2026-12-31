@@ -74,7 +74,7 @@ Este documento organiza o trabalho de implementação do **Backend de IA (`backe
 
 ### Agentes & Duelo Espelhado (`agents_engine.py` + `mirror_sim.py`)
 - [ ] **P2.7** — Implementar **Agente A (Optimizado)** (`OR-Tools` + `A*` + Regras + ML) e **Agente B (Básico/Guloso)** (primeiro portão livre + `Greedy`/`BFS`, sem ML).
-- [ ] **P2.8** — Criar `mirror_sim.py` e endpoint `POST /api/mirror/step` para correr o adversário (ou o duelo `Agente A` vs `Agente B` no Modo Demonstração) com a mesma *seed* de voos do Godot e devolver o placar comparativo real para a barra superior (`ai_score_label`).
+- [x] **P2.8** — Criar `mirror_sim.py` e endpoint `POST /api/mirror/step` para correr o adversário (ou o duelo `Agente A` vs `Agente B` no Modo Demonstração) com os voos do Godot e devolver o placar comparativo real para a barra superior (`ai_score_label`).
 
 ---
 

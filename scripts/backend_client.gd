@@ -9,6 +9,8 @@ signal schedule_ready(result: Dictionary)
 signal schedule_failed(reason: String, payload: Dictionary)
 signal ml_ready(endpoint: String, result: Dictionary)
 signal ml_failed(endpoint: String, reason: String, payload: Dictionary)
+signal mirror_ready(result: Dictionary)
+signal mirror_failed(reason: String, payload: Dictionary)
 
 const DEFAULT_BASE_URL := "http://127.0.0.1:8000"
 const REQUEST_TIMEOUT_SEC := 2.5
@@ -18,20 +20,24 @@ const REQUEST_TIMEOUT_SEC := 2.5
 var _route_http: HTTPRequest
 var _schedule_http: HTTPRequest
 var _ml_http: HTTPRequest
+var _mirror_http: HTTPRequest
 
 var _route_busy := false
 var _schedule_busy := false
 var _ml_busy := false
+var _mirror_busy := false
 
 var _pending_route: Dictionary = {}
 var _pending_schedule: Dictionary = {}
 var _pending_ml: Dictionary = {}
+var _pending_mirror: Dictionary = {}
 
 
 func _ready() -> void:
 	_route_http = _make_http("RouteHTTPRequest", _on_route_completed)
 	_schedule_http = _make_http("ScheduleHTTPRequest", _on_schedule_completed)
 	_ml_http = _make_http("MLHTTPRequest", _on_ml_completed)
+	_mirror_http = _make_http("MirrorHTTPRequest", _on_mirror_completed)
 
 
 func _make_http(node_name: String, callback: Callable) -> HTTPRequest:
@@ -77,6 +83,12 @@ func request_ml(endpoint: String, payload: Dictionary) -> bool:
 	_pending_ml["endpoint"] = endpoint
 	return _start_post(_ml_http, endpoint, payload, "_ml")
 
+func request_mirror_step(payload: Dictionary) -> bool:
+	if _mirror_busy:
+		_pending_mirror["queued"] = payload
+		return true
+	return _start_post(_mirror_http, "/api/mirror/step", payload, "_mirror")
+
 
 func request_ml_get(endpoint: String) -> bool:
 	# endpoint: "/api/ml-metrics"
@@ -105,6 +117,8 @@ func _start_post(http: HTTPRequest, path: String, payload: Dictionary, slot: Str
 		_pending_route = {"payload": payload}
 	elif slot == "_schedule":
 		_pending_schedule = {"payload": payload}
+	elif slot == "_mirror":
+		_pending_mirror = {"payload": payload}
 	else:
 		_pending_ml["payload"] = payload
 		_pending_ml["endpoint"] = path
@@ -117,6 +131,8 @@ func _set_busy(slot: String, value: bool) -> void:
 			_route_busy = value
 		"_schedule":
 			_schedule_busy = value
+		"_mirror":
+			_mirror_busy = value
 		"_ml":
 			_ml_busy = value
 
@@ -127,6 +143,8 @@ func _on_request_start_error(slot: String, reason: String, payload: Dictionary, 
 			route_failed.emit(reason, payload, context)
 		"_schedule":
 			schedule_failed.emit(reason, payload)
+		"_mirror":
+			mirror_failed.emit(reason, payload)
 		"_ml":
 			ml_failed.emit(endpoint, reason, payload)
 
@@ -201,6 +219,23 @@ func _on_ml_completed(result: int, response_code: int, _headers: PackedStringArr
 		ml_failed.emit(endpoint, "Resposta JSON inválida", payload)
 	_drain_queue("_ml")
 
+func _on_mirror_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_mirror_busy = false
+	var payload: Dictionary = _pending_mirror.get("payload", {})
+	var parsed: Variant = _parse_json_body(body)
+	if result != HTTPRequest.RESULT_SUCCESS:
+		mirror_failed.emit("Falha de rede/timeout (result=%d)" % result, payload)
+	elif response_code < 200 or response_code >= 300:
+		var detail := ""
+		if parsed is Dictionary and parsed.has("detail"):
+			detail = str(parsed["detail"])
+		mirror_failed.emit("HTTP %d %s" % [response_code, detail], payload)
+	elif parsed is Dictionary:
+		mirror_ready.emit(parsed)
+	else:
+		mirror_failed.emit("Resposta JSON inválida", payload)
+	_drain_queue("_mirror")
+
 
 func _drain_queue(slot: String) -> void:
 	# Se chegou um pedido novo enquanto um estava em curso, envia só o último.
@@ -222,3 +257,8 @@ func _drain_queue(slot: String) -> void:
 			_pending_ml.erase("queued_endpoint")
 			if q is Dictionary and ep != "":
 				request_ml(ep, q)
+		"_mirror":
+			var q: Variant = _pending_mirror.get("queued", null)
+			_pending_mirror.erase("queued")
+			if q is Dictionary:
+				request_mirror_step(q)

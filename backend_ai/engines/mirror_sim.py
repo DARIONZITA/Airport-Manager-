@@ -3,6 +3,8 @@
 Aplica as mesmas regras de tempo e pontuação de scripts/main.gd.
 Correr um duelo no terminal (na raiz):  python -m backend_ai.engines.mirror_sim
 """
+import logging
+import pickle
 import random
 
 from backend_ai.schemas import (WEATHER_WIND_KMH, MirrorAgentState,
@@ -16,6 +18,7 @@ from .logic_engine import avaliar_regras, carregar_layout
 INTERVALO_DECISAO_S = 1.8   # igual ao demo_timer do jogo
 TEMPO_ATE_CONCLUIR_S = 21.0 # aterrar + táxi + portão + descolar
 PASSO_S = 0.1
+LOGGER = logging.getLogger(__name__)
 
 
 class Simulacao:
@@ -180,7 +183,8 @@ def step(request: MirrorStepRequest) -> MirrorStepResponse:
         try:
             from .ml_engine import MLEngine
             ml = MLEngine()
-        except (ImportError, OSError):
+        except (ImportError, OSError, pickle.UnpicklingError, TypeError, ValueError) as exc:
+            LOGGER.warning("Duelo espelhado sem ML: não foi possível carregar o modelo: %s", exc)
             ml = None
         duelo_actual = {"tick": 0, "nivel": request.level,
                         "A": Simulacao(layout, AgenteA(layout, ml), []),

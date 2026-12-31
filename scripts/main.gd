@@ -16,7 +16,13 @@ var demo_mode: bool = false
 var is_paused: bool = false
 var demo_timer: float = 0.0
 var ai_mirror_score: int = 0
+var ai_mirror_agent_a_score: int = 0
+var ai_mirror_agent_b_score: int = 0
 var ai_mirror_timer: float = 0.0
+var ai_mirror_elapsed_s: float = 0.0
+var ai_mirror_seed: int = 0
+var ai_mirror_seed_sent: bool = false
+var ai_mirror_error_shown: bool = false
 var toast_timer: float = 0.0
 
 var on_time_count: int = 0
@@ -111,7 +117,9 @@ var f1_proof_label: Label
 var f1_ml_label: Label
 var route_hud_label: Label
 var _last_assigned_flight_id: String = ""
-var _last_drawn_route_key: String = ""
+var _route_visual_nodes: Dictionary = {}
+var _route_visual_signatures: Dictionary = {}
+var _route_visual_states: Dictionary = {}
 var tower_info_labels: Array[Label] = []
 var defense_panel: PanelContainer
 var result_panel: PanelContainer
@@ -165,6 +173,8 @@ func _setup_backend_client() -> void:
 	backend_client.route_failed.connect(_on_backend_route_failed)
 	backend_client.ml_ready.connect(_on_backend_ml_ready)
 	backend_client.ml_failed.connect(_on_backend_ml_failed)
+	backend_client.mirror_ready.connect(_on_backend_mirror_ready)
+	backend_client.mirror_failed.connect(_on_backend_mirror_failed)
 	backend_client.request_ml_get("/api/ml-metrics")
 
 func _load_fonts() -> void:
@@ -225,11 +235,11 @@ func _process(delta: float) -> void:
 			demo_timer = 0.0
 			_auto_assign_next_flight()
 
-	# Lightweight mirror AI opponent score progression
 	ai_mirror_timer += dt
-	if ai_mirror_timer >= 6.5:
-		ai_mirror_timer = 0.0
-		ai_mirror_score += 75
+	ai_mirror_elapsed_s += dt
+	if ai_mirror_timer >= 1.8:
+		ai_mirror_timer = fmod(ai_mirror_timer, 1.8)
+		_request_mirror_step()
 
 	_update_visual_flights(dt)
 	_update_vehicles(dt)
@@ -1039,6 +1049,7 @@ func _create_ui() -> void:
 	runway_option.item_selected.connect(func(_idx: int):
 		if tutorial_active and tutorial_step == 2:
 			_set_tutorial_step(3)
+		_request_taxi_route_preview()
 	)
 	rwy_row.add_child(runway_option)
 
@@ -1054,6 +1065,7 @@ func _create_ui() -> void:
 	gate_option.item_selected.connect(func(_idx: int):
 		if tutorial_active and tutorial_step == 2:
 			_set_tutorial_step(3)
+		_request_taxi_route_preview()
 	)
 	gate_row.add_child(gate_option)
 
@@ -1515,6 +1527,9 @@ func _toggle_demo_mode() -> void:
 	demo_mode = not demo_mode
 	mode_button.text = "Modo: Demo IA" if demo_mode else "Modo: Jogador"
 	_show_toast("Modo Demonstração IA ligado" if demo_mode else "Modo Jogador ligado", Color(0.12, 0.38, 0.34, 0.94))
+	_update_ai_score_label()
+	if game_started:
+		_request_mirror_step()
 
 func _show_toast(msg: String, bg: Color = Color(0.45, 0.12, 0.14, 0.94)) -> void:
 	if not toast_panel or not toast_label:
@@ -1567,8 +1582,14 @@ func _request_taxi_route_preview() -> void:
 		f1_search_stats.text = "%s (w=%.1f) | Aguardando voo para calcular rota..." % [search_algo, search_weight]
 		return
 	_route_preview_active = true
+	_mark_taxi_routes_dashed()
+	var preview_flight: Dictionary = ctx.get("flight", {})
+	var preview_context := {
+		"purpose": "preview",
+		"flight_id": str(preview_flight.get("id", ""))
+	}
 	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
-		ctx.get("flight", {}),
+		preview_flight,
 		str(ctx.get("runway", "09L")),
 		str(ctx.get("gate", "G1")),
 		search_algo,
@@ -1579,9 +1600,9 @@ func _request_taxi_route_preview() -> void:
 	)
 	f1_search_stats.text = "FONTE: A CONSULTAR MOTOR PYTHON... | %s (w=%.1f)" % [search_algo, search_weight]
 	if backend_client == null:
-		_apply_local_route_fallback(payload, "Backend não inicializado", {"purpose": "preview"})
+		_apply_local_route_fallback(payload, "Backend não inicializado", preview_context)
 	else:
-		backend_client.request_taxi_route(payload, {"purpose": "preview"})
+		backend_client.request_taxi_route(payload, preview_context)
 
 func _current_route_context() -> Dictionary:
 	# 1) Voo selecionado tem prioridade (o utilizador escolhe o que quer ver).
@@ -1666,7 +1687,15 @@ func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: 
 	var coords_raw: Variant = result.get("coordinates", [])
 	var pts: Array = RouteRequestBuilderScript.parse_coordinates(coords_raw)
 	if found and not pts.is_empty():
-		_draw_taxi_route(pts, algo)
+		var route_flight_id := flight_id
+		if str(context.get("purpose", "")) != "preview" or not _flight_has_ready_taxi_route(flight_id):
+			var route_key := "flight:" + route_flight_id if route_flight_id != "" else "preview"
+			var previous_state: Dictionary = _route_visual_states.get(route_key, {})
+			var was_dashed := bool(previous_state.get("dashed", false))
+			var remove_passed := bool(previous_state.get("remove_passed", false))
+			if str(context.get("purpose", "")) == "assignment" and was_dashed:
+				remove_passed = true
+			_draw_taxi_route(pts, algo, route_flight_id, 0, -1, Vector3.ZERO, was_dashed, remove_passed)
 		if str(context.get("purpose", "")) == "assignment" and flight_id != "":
 			for f in flights:
 				if str(f.get("id", "")) != flight_id:
@@ -1677,6 +1706,7 @@ func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: 
 					taxi_pts.append(Vector3(point.x, y_off, point.z))
 				f["backend_taxi_pts"] = taxi_pts
 				f["taxi_route_status"] = "ready"
+				f["taxi_route_algorithm"] = algo
 				if str(f.get("state", "")) == "route_wait":
 					f["state"] = "taxi_in"
 					f["waypoints"] = taxi_pts
@@ -1701,6 +1731,7 @@ func _apply_route_result_to_ui(result: Dictionary, from_fallback: bool, reason: 
 func _request_taxi_route_for_assignment(flight: Dictionary, runway: String, gate: String) -> void:
 	_last_assigned_flight_id = str(flight.get("id", ""))
 	_route_preview_active = true
+	_mark_taxi_routes_dashed()
 	var payload: Dictionary = RouteRequestBuilderScript.build_preview_payload(
 		flight, runway, gate, search_algo, search_weight, weather_mode, blocked_twy_segment, flights
 	)
@@ -1728,7 +1759,6 @@ func _apply_local_route_fallback(payload: Dictionary, reason: String, context: D
 	var rwy_z: float = RUNWAY_Z[runway]
 	var y_off := float(flight.get("y_off", 1.0))
 	var pts := _compute_taxi_waypoints(rwy_z, gx, y_off)
-	_draw_taxi_route(pts)
 	var dist := 0.0
 	for i in range(pts.size() - 1):
 		dist += pts[i].distance_to(pts[i + 1])
@@ -1872,6 +1902,14 @@ func _apply_weather_visuals() -> void:
 func _start_level(lvl: int) -> void:
 	current_level = lvl
 	level_ended = false
+	ai_mirror_score = 0
+	ai_mirror_agent_a_score = 0
+	ai_mirror_agent_b_score = 0
+	ai_mirror_timer = 0.0
+	ai_mirror_elapsed_s = 0.0
+	ai_mirror_seed = int(Time.get_ticks_msec() % 2147483647)
+	ai_mirror_seed_sent = false
+	ai_mirror_error_shown = false
 	result_panel.visible = false
 	selected_index = -1
 	safety = 100
@@ -1889,10 +1927,7 @@ func _start_level(lvl: int) -> void:
 	for id in aircraft_nodes:
 		aircraft_nodes[id].queue_free()
 	aircraft_nodes.clear()
-	_last_drawn_route_key = ""
-	for child in route_container.get_children():
-		route_container.remove_child(child)
-		child.queue_free()
+	_clear_taxi_route("", true)
 
 	var level_names := {1: "Manhã Calma", 2: "Hora de Ponta", 3: "Tempestade Nocturna", 4: "Gestão Adaptativa"}
 	level_label.text = "Nível %d: %s" % [lvl, level_names.get(lvl, "Operação")]
@@ -1908,6 +1943,7 @@ func _start_level(lvl: int) -> void:
 	_apply_weather_visuals()
 
 	_seed_flights_for_level(lvl)
+	_request_mirror_step()
 	_spawn_taxiway_obstacles(lvl)
 	_spawn_radar_aircraft()
 	_refresh_flight_list()
@@ -2101,10 +2137,26 @@ func _refresh_flight_list() -> void:
 	if prev_sel >= 0 and prev_sel < flight_list.item_count:
 		flight_list.select(prev_sel)
 
-	score_label.text = ("Agente A: %d" if demo_mode else "Jogador: %d") % score
-	ai_score_label.text = ("Agente B: %d" if demo_mode else "IA Rival: %d") % ai_mirror_score
+	_update_ai_score_label()
 	safety_label.text = "Segurança: %d%%" % safety
 	_update_selected_card()
+
+func _update_ai_score_label() -> void:
+	if score_label:
+		if demo_mode:
+			score_label.text = (
+				"Agente A: indisponível"
+				if ai_mirror_error_shown
+				else "Agente A: %d" % ai_mirror_agent_a_score
+			)
+		else:
+			score_label.text = "Jogador: %d" % score
+	if ai_score_label:
+		var label := "Agente B" if demo_mode else "IA Rival"
+		if ai_mirror_error_shown:
+			ai_score_label.text = "%s: indisponível" % label
+		else:
+			ai_score_label.text = "%s: %d" % [label, ai_mirror_score]
 
 func _get_flight_state_color(flight: Dictionary) -> Color:
 	var st: String = str(flight["state"])
@@ -2412,6 +2464,26 @@ func _update_visual_flights(dt: float) -> void:
 			node.rotation.x = lerpf(node.rotation.x, target_pitch, minf(1.0, dt * 4.0))
 			node.rotation.z = lerpf(node.rotation.z, 0.0, minf(1.0, dt * 4.0))
 
+		var route_key := "flight:" + id
+		var route_state: Dictionary = _route_visual_states.get(route_key, {})
+		if (
+			st == "taxi_in"
+			and idx < wps.size()
+			and str(flight.get("taxi_route_status", "")) == "ready"
+			and bool(route_state.get("dashed", false))
+		):
+			var current_segment := idx - 1
+			_draw_taxi_route(
+				wps,
+				str(flight.get("taxi_route_algorithm", search_algo)),
+				id,
+				maxi(0, current_segment),
+				current_segment,
+				node.position,
+				true,
+				true
+			)
+
 		var badge: Label3D = node.get_node_or_null("Badge")
 		if badge:
 			badge.text = "%s [%s]" % [id, flight["class"]]
@@ -2451,6 +2523,7 @@ func _advance_flight_phase(flight: Dictionary, pos: Vector3) -> bool:
 				flight["waypoints"] = _compute_taxi_waypoints(rwy_z, gx, y_off)
 				flight["wp_idx"] = 0
 		"taxi_in":
+			_clear_taxi_route(str(flight.get("id", "")))
 			flight["state"] = "turnaround"
 			flight["turnaround_timer"] = 5.0
 			_dispatch_service_vehicles(gx, GATE_Z)
@@ -2565,37 +2638,153 @@ func _get_algo_color(algo: String) -> Color:
 		return Color(1.0, 0.42, 0.30)
 	return Color(0.20, 0.95, 0.78)
 
-func _draw_taxi_route(pts: Array, algorithm: String = "") -> void:
+func _flight_has_ready_taxi_route(flight_id: String) -> bool:
+	if flight_id == "":
+		return false
+	for flight in flights:
+		if str(flight.get("id", "")) == flight_id:
+			return str(flight.get("state", "")) == "taxi_in" and str(flight.get("taxi_route_status", "")) == "ready"
+	return false
+
+func _mark_taxi_routes_dashed() -> void:
+	for route_key in _route_visual_states.keys():
+		var state: Dictionary = _route_visual_states[route_key]
+		var flight_id := str(state.get("flight_id", ""))
+		_draw_taxi_route(
+			state.get("points", []),
+			str(state.get("algorithm", search_algo)),
+			flight_id,
+			int(state.get("completed_segments", 0)),
+			int(state.get("current_segment", -1)),
+			state.get("current_position", Vector3.ZERO),
+			true,
+			_flight_has_ready_taxi_route(flight_id)
+		)
+
+func _draw_taxi_route(
+	pts: Array,
+	algorithm: String = "",
+	flight_id: String = "",
+	completed_segments: int = 0,
+	current_segment: int = -1,
+	current_position: Vector3 = Vector3.ZERO,
+	dashed: bool = false,
+	remove_passed: bool = false
+) -> void:
 	var route_algorithm := algorithm if algorithm != "" else search_algo
-	var key := route_algorithm + "|" + str(pts)
-	if key == _last_drawn_route_key and route_container.get_child_count() > 0:
+	var route_key := "flight:" + flight_id if flight_id != "" else "preview"
+	var dash_length := 1.4
+	var dash_gap := 0.9
+	var progress_bucket := -1
+	if current_segment >= 0 and current_segment < pts.size() - 1:
+		progress_bucket = int(pts[current_segment].distance_to(current_position) / (dash_length + dash_gap))
+	var signature := "%s|%s|%d|%d|%d|%s|%s" % [
+		route_algorithm, str(pts), completed_segments, current_segment, progress_bucket,
+		str(dashed), str(remove_passed)
+	]
+	if str(_route_visual_signatures.get(route_key, "")) == signature:
 		return
-	_last_drawn_route_key = key
-	for child in route_container.get_children():
-		route_container.remove_child(child)
-		child.queue_free()
+	var group: Node3D = _route_visual_nodes.get(route_key)
+	if group == null:
+		group = Node3D.new()
+		group.name = "Route_" + route_key.replace(":", "_")
+		route_container.add_child(group)
+		_route_visual_nodes[route_key] = group
+	else:
+		for child in group.get_children():
+			group.remove_child(child)
+			child.queue_free()
+	_route_visual_signatures[route_key] = signature
+	_route_visual_states[route_key] = {
+		"points": pts.duplicate(),
+		"algorithm": route_algorithm,
+		"flight_id": flight_id,
+		"completed_segments": completed_segments,
+		"current_segment": current_segment,
+		"current_position": current_position,
+		"dashed": dashed,
+		"remove_passed": remove_passed
+	}
 	var col := _get_algo_color(route_algorithm)
 	var mat := _material(col, true, 0.2, 1.8)
 	for i in range(pts.size()):
+		if dashed and remove_passed and i <= current_segment:
+			continue
 		var node_dot := MeshInstance3D.new()
 		var sph := SphereMesh.new()
 		sph.radius = 0.42
 		node_dot.mesh = sph
 		node_dot.position = pts[i] + Vector3(0, 0.08, 0)
 		node_dot.material_override = mat
-		route_container.add_child(node_dot)
+		group.add_child(node_dot)
 	for i in range(pts.size() - 1):
 		var a: Vector3 = pts[i]
 		var b: Vector3 = pts[i + 1]
-		var seg := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		var length := a.distance_to(b)
-		box.size = Vector3(0.45, 0.05, length)
-		seg.mesh = box
-		seg.position = (a + b) * 0.5
-		seg.look_at_from_position(seg.position, b, Vector3.UP)
-		seg.material_override = mat
-		route_container.add_child(seg)
+		if not dashed:
+			_add_taxi_route_segment(group, a, b, mat)
+		elif remove_passed and i < completed_segments:
+			continue
+		elif remove_passed and i == current_segment:
+			var segment := b - a
+			var trail_start := a
+			if segment.length_squared() > 0.0001:
+				var progress := clampf((current_position - a).dot(segment) / segment.length_squared(), 0.0, 1.0)
+				trail_start = a.lerp(b, progress)
+			if trail_start.distance_to(b) > 0.01:
+				_add_taxi_route_dashes(group, trail_start, b, mat, dash_length, dash_gap)
+		else:
+			_add_taxi_route_dashes(group, a, b, mat, dash_length, dash_gap)
+
+func _add_taxi_route_dashes(
+	parent: Node3D,
+	a: Vector3,
+	b: Vector3,
+	mat: StandardMaterial3D,
+	dash_length: float,
+	dash_gap: float
+) -> void:
+	var length := a.distance_to(b)
+	if length <= 0.01:
+		return
+	var direction := (b - a).normalized()
+	var offset := 0.0
+	while offset < length:
+		var piece_length := minf(dash_length, length - offset)
+		var piece_start := a + direction * offset
+		var piece_end := piece_start + direction * piece_length
+		_add_taxi_route_segment(parent, piece_start, piece_end, mat)
+		offset += dash_length + dash_gap
+
+func _add_taxi_route_segment(parent: Node3D, a: Vector3, b: Vector3, mat: StandardMaterial3D) -> void:
+	var seg := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	var length := a.distance_to(b)
+	box.size = Vector3(0.45, 0.05, length)
+	seg.mesh = box
+	seg.position = (a + b) * 0.5
+	seg.look_at_from_position(seg.position, b, Vector3.UP)
+	seg.material_override = mat
+	parent.add_child(seg)
+
+func _clear_taxi_route(flight_id: String = "", clear_all: bool = false) -> void:
+	if route_container == null:
+		return
+	if clear_all:
+		for child in route_container.get_children():
+			route_container.remove_child(child)
+			child.queue_free()
+		_route_visual_nodes.clear()
+		_route_visual_signatures.clear()
+		_route_visual_states.clear()
+		return
+	var route_key := "flight:" + flight_id if flight_id != "" else "preview"
+	var group: Node3D = _route_visual_nodes.get(route_key)
+	if group != null:
+		_route_visual_nodes.erase(route_key)
+		_route_visual_signatures.erase(route_key)
+		_route_visual_states.erase(route_key)
+		route_container.remove_child(group)
+		group.queue_free()
 
 func _update_gate_markers() -> void:
 	var sel_cls := ""
@@ -2649,10 +2838,13 @@ func _show_level_result(victory: bool) -> void:
 		score, safety, punctuality * 100.0, on_time_count, delayed_count, diverted_count, conflicts_count, total_delay_min
 	]
 	if victory and backend_client != null:
+		var score_delta := score - ai_mirror_agent_a_score
+		if demo_mode:
+			score_delta = ai_mirror_agent_a_score - ai_mirror_agent_b_score
 		backend_client.request_ml("/api/adapt-difficulty", {
 			"pontualidade": punctuality,
 			"conflitos": conflicts_count,
-			"score_delta": score - ai_mirror_score,
+			"score_delta": score_delta,
 			"nivel_actual": current_level
 		})
 
@@ -2679,6 +2871,37 @@ func _request_predict_delay(flight: Dictionary) -> void:
 		"atraso_voo_anterior": minf(60.0, last_flight_delay_min),
 		"flight_id": flight["id"]
 	})
+
+func _request_mirror_step() -> void:
+	if backend_client == null:
+		ai_mirror_error_shown = true
+		_update_ai_score_label()
+		return
+	if ai_mirror_elapsed_s < 1.0 and ai_mirror_seed_sent:
+		return
+	var new_flights: Array = []
+	if not ai_mirror_seed_sent:
+		for flight in flights:
+			new_flights.append({
+				"id": str(flight.get("id", "")),
+				"class": str(flight.get("class", "S")),
+				"priority": str(flight.get("priority", "Regular")),
+				"fuel": float(flight.get("fuel", 20.0))
+			})
+	var wind := 52.0 if storm_active else (24.0 if weather_mode == 1 else (14.0 if weather_mode == 2 else 18.0))
+	var payload := {
+		"tick": int(floor(ai_mirror_elapsed_s)),
+		"seed": ai_mirror_seed,
+		"new_flights": new_flights,
+		"weather": weather_mode,
+		"wind_kmh": wind,
+		"storm_active": storm_active,
+		"demo_mode": demo_mode,
+		"level": current_level,
+		"player_score": score
+	}
+	if backend_client.request_mirror_step(payload):
+		ai_mirror_seed_sent = true
 
 func _on_backend_ml_ready(endpoint: String, result: Dictionary) -> void:
 	if endpoint == "/api/ml-metrics":
@@ -2717,6 +2940,27 @@ func _on_backend_ml_ready(endpoint: String, result: Dictionary) -> void:
 		var perfil := str(result.get("perfil", "Intermédio"))
 		var just := str(result.get("justificacao", ""))
 		_show_toast("Adaptação ML: Perfil %s — %s" % [perfil, just], Color(0.14, 0.36, 0.56, 0.95))
+
+func _on_backend_mirror_ready(result: Dictionary) -> void:
+	if int(result.get("seed", -1)) != ai_mirror_seed:
+		return
+	var agent_a: Dictionary = result.get("agente_a", {})
+	var agent_b: Dictionary = result.get("agente_b", {})
+	ai_mirror_agent_a_score = int(agent_a.get("score", ai_mirror_agent_a_score))
+	ai_mirror_agent_b_score = int(agent_b.get("score", ai_mirror_agent_b_score))
+	ai_mirror_score = ai_mirror_agent_b_score if demo_mode else ai_mirror_agent_a_score
+	ai_mirror_error_shown = false
+	_update_ai_score_label()
+
+func _on_backend_mirror_failed(reason: String, payload: Dictionary) -> void:
+	if int(payload.get("seed", -1)) != ai_mirror_seed:
+		return
+	ai_mirror_seed_sent = false
+	if ai_mirror_error_shown:
+		return
+	ai_mirror_error_shown = true
+	_update_ai_score_label()
+	_show_toast("IA rival indisponível: %s" % reason, Color(0.55, 0.14, 0.14, 0.94))
 
 func _on_backend_ml_failed(endpoint: String, reason: String, _payload: Dictionary) -> void:
 	if endpoint == "/api/ml-metrics" and f1_ml_label:
